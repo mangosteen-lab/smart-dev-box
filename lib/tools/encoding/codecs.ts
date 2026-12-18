@@ -406,7 +406,7 @@ registerTool({
       if (!xml.startsWith('<')) return { output: '', error: 'Expected mxGraphModel XML' };
       const encoded = await drawioEncode(xml);
       return {
-        output: `<mxfile><diagram id="${Math.random().toString(36).slice(2, 10)}" name="Page-1">${encoded}</diagram></mxfile>`,
+        output: `<mxfile><diagram id="page-1" name="Page-1">${encoded}</diagram></mxfile>`,
         outputLanguage: 'xml',
       };
     } catch (err) {

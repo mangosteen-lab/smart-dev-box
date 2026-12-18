@@ -6,6 +6,8 @@ import { ENGINEERING_RECIPES } from '@/lib/recipes';
 import { ArticleToolPanel } from '@/components/tools/ArticleToolPanel';
 import { JsonishArticlePanel } from '@/components/tools/JsonishPanels';
 import { convert, jsonToCode } from '@/lib/jsonish';
+import '@/lib/tools/encoding';
+import { executeTool } from '@/lib/tools/registry';
 
 /** Tools whose article pages use the richer JSON-ish panel and an Example section. */
 function isJsonishTool(id: string): id is 'fix-json' | 'json-to-code' {
@@ -13,7 +15,7 @@ function isJsonishTool(id: string): id is 'fix-json' | 'json-to-code' {
 }
 
 /** Runs the real converter at build time so the example output cannot drift from the tool. */
-function exampleOutput(tool: (typeof TOOL_SEO_DATA)[number]): string | null {
+async function exampleOutput(tool: (typeof TOOL_SEO_DATA)[number]): Promise<string | null> {
   if (!tool.exampleInput) return null;
   if (tool.id === 'fix-json') {
     const r = convert(tool.exampleInput, { dialect: tool.preset?.dialect });
@@ -26,7 +28,10 @@ function exampleOutput(tool: (typeof TOOL_SEO_DATA)[number]): string | null {
     });
     return r.ok ? r.output : null;
   }
-  return null;
+  // Other tools: run the registered tool; an error (e.g. a codec the build's
+  // runtime lacks) just leaves the Example section out.
+  const r = await executeTool(tool.id, tool.exampleInput);
+  return r.error || !r.output || r.outputEncoding ? null : r.output;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -185,7 +190,7 @@ export default async function ToolPage({
   if (!tool) notFound();
 
   const { softwareApp, webApp, breadcrumb, faqPage } = buildJsonLd(tool);
-  const example = exampleOutput(tool);
+  const example = await exampleOutput(tool);
   const faqs = getToolFaqs(tool);
 
   const relatedTools = tool.relatedToolIds
@@ -238,7 +243,11 @@ export default async function ToolPage({
         {isJsonishTool(tool.id) ? (
           <JsonishArticlePanel toolId={tool.id} preset={tool.preset} initialInput={tool.exampleInput} />
         ) : (
-          <ArticleToolPanel toolId={tool.id} title={tool.heading.split(' — ')[0].trim()} />
+          <ArticleToolPanel
+            toolId={tool.id}
+            title={tool.heading.split(' — ')[0].trim()}
+            initialInput={tool.exampleInput}
+          />
         )}
 
         <div className="feat-prose">
