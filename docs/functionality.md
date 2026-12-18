@@ -68,6 +68,8 @@ Complete inventory of all tools, their IDs, categories, and what they do.
 | `json-unescape` | JSON Unescape | Unescapes JSON-encoded string escapes |
 | `xml-to-json` | XML to JSON | Converts XML to a JSON representation |
 | `json-to-xml` | JSON to XML | Converts JSON to XML |
+| `fix-json` | Fix JSON / Convert to JSON | Detects and converts JSON-ish dumps (JSON5, JSONC, Python repr, Java Map/Lombok toString, Go %v, Ruby hash, PHP var_export/print_r, MongoDB shell, stringified JSON, NDJSON) to strict JSON. Custom panel; parser lives in `lib/jsonish/` |
+| `json-to-code` | JSON to Code Literal | Emits JSON as a Python, JavaScript, PHP, Ruby or Java literal, or as an escaped string literal for Java, C#, Python, Go or JS. Custom panel |
 | `markdown-to-html` | Markdown to HTML | Converts Markdown source to raw HTML |
 | `html-to-text` | HTML to Text | Strips HTML tags and returns plain text |
 | `seconds-to-hms` | Seconds to H:M:S | Converts a number of seconds to H:M:S format |

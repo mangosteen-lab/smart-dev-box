@@ -139,7 +139,7 @@ For deployment/build-sensitive changes:
 npm run build
 ```
 
-Current Playwright smoke coverage includes app shell, JSON formatting, command palette Base64 Decode, UUID generation, and QR panel rendering.
+Current Playwright smoke coverage includes app shell, JSON formatting, command palette Base64 Decode, UUID generation, QR panel rendering, and the Fix JSON / JSON to Code Literal panels and landing pages (`e2e/jsonish.spec.ts`).
 
 ## Build And Deployment
 
