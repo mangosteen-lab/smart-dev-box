@@ -3,6 +3,7 @@
  * Each page's Example output is produced by the tool itself at build time.
  */
 import type { ToolSeoData } from './seo-data';
+import { CODEC_ARTICLES } from './seo-articles-codecs';
 
 const LOCAL = {
   q: 'Is my data uploaded anywhere?',
@@ -14,7 +15,7 @@ const INPUT_FORMATS = {
   a: 'Paste the data as Base64 (standard or URL-safe, padding optional) or as hex. Hex may contain spaces, colons, 0x or \\x prefixes, so output copied from a debugger, Wireshark or xxd works as is.',
 };
 
-export const CODEC_SEO_DATA: ToolSeoData[] = [
+const PAGES: ToolSeoData[] = [
   // ── Compression ──────────────────────────────────────────────────────────
   {
     id: 'gzip-decompress',
@@ -227,15 +228,6 @@ export const CODEC_SEO_DATA: ToolSeoData[] = [
     relatedToolIds: ['plantuml-encode', 'kroki-decode', 'mermaid-live-decode', 'drawio-decode'],
     keywords: ['plantuml decoder', 'plantuml url decode', 'decode plantuml', 'plantuml decompress', 'plantuml link to source', 'plantuml encoded string'],
     exampleInput: 'https://www.plantuml.com/plantuml/svg/SoWkIImgAStDuNBCoKnELT2rKt3AJx9Io4ZDoSddSaZDIm7A0G00',
-    bodySections: [
-      {
-        heading: 'Why decode a PlantUML link?',
-        paragraphs: [
-          'Teams often paste PlantUML image links into documentation and lose the original .puml file. Because the link itself contains the compressed source, nothing is really lost: decoding it gives you the exact text that produced the image.',
-          'Decoding runs locally. The link is never requested, so private diagrams do not reach the PlantUML server.',
-        ],
-      },
-    ],
   },
   {
     id: 'plantuml-encode',
@@ -871,3 +863,9 @@ export const CODEC_SEO_DATA: ToolSeoData[] = [
     exampleInput: '0, 0, 16, 1',
   },
 ];
+
+/** Pages with their long-form article sections attached. */
+export const CODEC_SEO_DATA: ToolSeoData[] = PAGES.map((page) => ({
+  ...page,
+  bodySections: CODEC_ARTICLES[page.slug] ?? page.bodySections,
+}));

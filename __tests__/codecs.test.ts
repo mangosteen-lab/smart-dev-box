@@ -460,6 +460,8 @@ describe('landing pages', () => {
     const slugs = TOOL_SEO_DATA.map((t) => t.slug);
     expect(slugs.length).toBe(new Set(slugs).size);
     for (const page of CODEC_SEO_DATA) {
+      // Every page carries a long-form article like the LZ-String pages.
+      expect({ slug: page.slug, sections: (page.bodySections?.length ?? 0) > 0 }).toEqual({ slug: page.slug, sections: true });
       if (page.id === 'brotli-decompress' && !streamSupported('brotli')) continue;
       const r = await executeTool(page.id, page.exampleInput ?? '');
       expect({ slug: page.slug, error: r.error, empty: !r.output }).toEqual({ slug: page.slug, error: undefined, empty: false });
