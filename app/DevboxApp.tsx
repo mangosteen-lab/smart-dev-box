@@ -25,6 +25,8 @@ const QrCodePanel        = dynamic(() => import('@/components/tools/QrCodePanel'
 const ExtractorPanel     = dynamic(() => import('@/components/tools/ExtractorPanel').then(m => ({ default: m.ExtractorPanel })), { ssr: false });
 const SplitDiffPanel     = dynamic(() => import('@/components/tools/SplitDiffPanel').then(m => ({ default: m.SplitDiffPanel })), { ssr: false });
 const CaseConverterPanel = dynamic(() => import('@/components/tools/CaseConverterPanel').then(m => ({ default: m.CaseConverterPanel })), { ssr: false });
+const FixJsonPanel       = dynamic(() => import('@/components/tools/JsonishPanels').then(m => ({ default: m.FixJsonPanel })), { ssr: false });
+const JsonToCodePanel    = dynamic(() => import('@/components/tools/JsonishPanels').then(m => ({ default: m.JsonToCodePanel })), { ssr: false });
 const CUSTOM_PANELS: Record<string, { title: string; badge?: string; component: () => React.ReactNode }> = {
   'jwt-encoder': {
     title: 'JWT Encoder',
@@ -55,6 +57,16 @@ const CUSTOM_PANELS: Record<string, { title: string; badge?: string; component: 
     title: 'Smart Regex Builder',
     badge: 'Select text · Suggestions · Multi-language export',
     component: () => <SmartRegexBuilderPanel />,
+  },
+  'fix-json': {
+    title: 'Fix JSON / Convert to JSON',
+    badge: 'Python · JSON5 · Java · Go · Ruby · PHP · MongoDB',
+    component: () => <FixJsonPanel />,
+  },
+  'json-to-code': {
+    title: 'JSON to Code Literal',
+    badge: 'Python · JS · PHP · Ruby · Java · string literal',
+    component: () => <JsonToCodePanel />,
   },
 };
 

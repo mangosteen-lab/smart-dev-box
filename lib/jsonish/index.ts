@@ -151,7 +151,9 @@ function parseAs(input: string, dialect: Dialect, options: ConvertOptions, warn:
     case 'java-tostring': {
       const p = new JavaParser(input, { inferTypes }, warn);
       const node = p.parseDocument();
-      return { node, dialect: refine ? (p.sawNamedObject ? 'java-tostring' : 'java-map') : dialect };
+      // Named by the outermost shape: {k=v} is a Map even when it holds toString() objects.
+      const named = p.sawNamedObject && input.trimStart()[0] !== '{';
+      return { node, dialect: refine ? (named ? 'java-tostring' : 'java-map') : dialect };
     }
     case 'go':
       return { node: new GoParser(input, { inferTypes }, warn).parseDocument(), dialect };

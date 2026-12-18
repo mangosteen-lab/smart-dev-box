@@ -2139,3 +2139,199 @@ textarea, pre, code {
     display: none;
   }
 }
+
+/* ─── Fix JSON / JSON to Code Literal panels ─────────────────────────────── */
+
+.jsonish-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+.jsonish-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 6px 10px;
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.jsonish-field,
+.jsonish-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-2xs);
+  color: var(--text3);
+}
+
+.jsonish-check input:disabled + * {
+  opacity: 0.5;
+}
+
+.jsonish-select {
+  background: var(--bg2);
+  color: var(--text);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: var(--fs-2xs);
+  font-family: var(--font);
+}
+
+.jsonish-badge {
+  font-size: var(--fs-2xs);
+  color: var(--green);
+  border: 1px solid var(--green-dim);
+  background: var(--green-bg);
+  border-radius: 3px;
+  padding: 1px 6px;
+}
+
+.jsonish-badge-dim {
+  color: var(--text3);
+}
+
+.jsonish-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  flex: 1;
+  min-height: 320px;
+}
+
+.jsonish-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.jsonish-pane-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text4);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.jsonish-pane-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.jsonish-btn {
+  font-size: var(--fs-2xs);
+  color: var(--text3);
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.jsonish-btn:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--text3);
+}
+
+.jsonish-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.jsonish-btn-primary {
+  color: var(--green);
+  border-color: var(--green-dim);
+}
+
+.jsonish-textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 260px;
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  caret-color: var(--green);
+  line-height: 1.6;
+  padding: 8px 10px;
+}
+
+.jsonish-output {
+  flex: 1;
+  min-height: 260px;
+  overflow: auto;
+  padding: 8px 10px;
+  color: var(--text);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
+.jsonish-output pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.jsonish-error {
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: var(--error);
+  background: var(--error-muted);
+  border: 0;
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-family: var(--font);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.jsonish-empty {
+  color: var(--text4);
+}
+
+.jsonish-warnings {
+  margin: 0;
+  padding: 6px 10px;
+  list-style: none;
+  border: 1px solid var(--amber-dim);
+  border-radius: 6px;
+  background: var(--bg1);
+  color: var(--amber);
+  font-size: var(--fs-2xs);
+  line-height: 1.6;
+  max-height: 120px;
+  overflow: auto;
+}
+
+.article-jsonish {
+  margin: -1.25rem 0 2.75rem;
+}
+
+@media (max-width: 767px) {
+  .jsonish-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
