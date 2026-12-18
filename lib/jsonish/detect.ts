@@ -22,7 +22,8 @@ const PY_PREFIX = /[\s,:[({][bBuU]'/;
 const JAVA_NAMED = /^([a-z_$][\w$]*\.)*[A-Z][\w$]*[({[]\s*([A-Za-z_$][\w$]*=|[)}\]])/;
 const JAVA_MAP = /^\{\s*[^=,{}[\]"':\s][^=,{}[\]"':]*=/;
 const JAVA_MAP_LIST = /^\[\s*\{\s*[^=,{}[\]"':\s][^=,{}[\]"':]*=/;
-const GO_STRUCT = /^&?\{[A-Za-z_]\w*:/;
+// %+v puts no space after the colon and never separates fields with ", ".
+const GO_STRUCT = /^&?\{[A-Za-z_]\w*:[^\s]/;
 const GO_MAP = /^(\[\s*)?map\[/;
 const UNQUOTED_KEY = /[{,]\s*[A-Za-z_$][\w$]*\s*:[\s"'[{\-0-9tfnNIu]/;
 const JS_SPECIAL = /[\s,:[]-?(undefined|NaN|Infinity)[\s,\]}]/;
@@ -64,8 +65,9 @@ export function sniff(input: string): DialectScore[] {
   if (startsLiteral && (UNQUOTED_KEY.test(s) || JS_SPECIAL.test(s) || TRAILING_COMMA.test(s))) add('json5', 0.88);
 
   if (GO_MAP.test(s)) add('go', 0.95);
-  if (GO_STRUCT.test(s)) add('go', 0.85);
-  if (/^\[\s*&?\{[A-Za-z_]\w*:/.test(s)) add('go', 0.85);
+  const goLike = !s.includes(', ');
+  if (goLike && GO_STRUCT.test(s)) add('go', 0.85);
+  if (goLike && /^\[\s*&?\{[A-Za-z_]\w*:[^\s]/.test(s)) add('go', 0.85);
 
   if (JAVA_NAMED.test(s) || /^\[\s*([a-z_$][\w$]*\.)*[A-Z][\w$]*[({[]\s*[A-Za-z_$][\w$]*=/.test(s)) add('java-tostring', 0.92);
   if (JAVA_MAP.test(s) || JAVA_MAP_LIST.test(s)) add('java-map', 0.9);
