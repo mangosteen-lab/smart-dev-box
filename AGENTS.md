@@ -139,7 +139,9 @@ For deployment/build-sensitive changes:
 npm run build
 ```
 
-Current Playwright smoke coverage includes app shell, JSON formatting, command palette Base64 Decode, UUID generation, QR panel rendering, and the Fix JSON / JSON to Code Literal panels and landing pages (`e2e/jsonish.spec.ts`).
+Current Playwright smoke coverage includes app shell, JSON formatting, command palette Base64 Decode, UUID generation, QR panel rendering, the Fix JSON / JSON to Code Literal panels and landing pages (`e2e/jsonish.spec.ts`), and the gzip / SAML / pickle codec tools (`e2e/codecs.spec.ts`).
+
+Codec tools (`lib/tools/encoding/codecs.ts`) keep their parsers in `lib/codecs/` with no runtime dependencies. Detectors must key on magic bytes or unmistakable prefixes (H4sI, rO0AB, gASV, /wE, otpauth-migration://); formats without one (Brotli, MessagePack, BSON, protobuf, Base58) keep `detect: () => 0`. Fixtures in `__tests__/codecs.test.ts` come from reference encoders; keep it that way when adding formats. Landing pages live in `lib/tools/seo-data-codecs.ts`, and each page's `exampleInput` is run through the tool at build time.
 
 ## Build And Deployment
 

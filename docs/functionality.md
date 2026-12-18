@@ -29,6 +29,59 @@ Complete inventory of all tools, their IDs, categories, and what they do.
 | `lz-string-compress` | LZ-String Compress | Compresses text with LZ-String into a URL-safe (EncodedURIComponent) string |
 | `lz-string-decompress` | LZ-String Decompress | Decompresses an LZ-String value back to text (auto-detects URL-safe, Base64, UTF-16, and raw variants) |
 
+Compression, serialization and token codecs (registered in `lib/tools/encoding/codecs.ts`, parsers in `lib/codecs/`). Binary decoders accept Base64 or hex; nothing is executed or deserialized. gzip/zlib/deflate/Brotli use the browser's Compression Streams API; zstd is not supported (it would need a dependency).
+
+| ID | Name | Description |
+|---|---|---|
+| `gzip-decompress` | Gzip / Zlib / Deflate Decompress | Inflate Base64 or hex gzip, zlib or raw deflate data back to text (format detected automatically) |
+| `gzip-compress` | Gzip Compress (Base64) | Compress text with gzip and encode it as Base64 (starts with H4sI) |
+| `zlib-compress` | Zlib Compress (Base64) | Compress text with zlib and encode it as Base64 (starts with eJ) |
+| `deflate-compress` | Raw Deflate Compress (Base64) | Compress text with raw deflate and encode it as Base64 |
+| `brotli-decompress` | Brotli Decompress | Decompress Base64 or hex Brotli data (Content-Encoding: br) back to text, using the browser’s built-in decoder |
+| `lz4-decompress` | LZ4 Decompress | Decompress an LZ4 frame (.lz4 file, magic 04 22 4D 18) or raw LZ4 block given as Base64 or hex |
+| `snappy-decompress` | Snappy Decompress | Decompress Snappy data (raw block or framed "sNaPpY" stream) given as Base64 or hex |
+| `plantuml-decode` | PlantUML Decode | Turn a PlantUML server URL or encoded string back into the diagram source |
+| `plantuml-encode` | PlantUML Encode | Encode PlantUML source into the compressed string used in plantuml.com image URLs |
+| `kroki-decode` | Kroki Decode | Decode a Kroki diagram URL (deflate + Base64url) back into the diagram source |
+| `kroki-encode` | Kroki Encode | Encode diagram source for a Kroki GET URL (https://kroki.io/<type>/svg/<encoded>) |
+| `mermaid-live-decode` | Mermaid Live Link Decode | Extract the diagram code and settings from a mermaid.live link ("#pako:…" or "#base64:…") |
+| `mermaid-live-encode` | Mermaid Live Link Encode | Turn Mermaid diagram code into a shareable mermaid.live editor link |
+| `drawio-decode` | draw.io Diagram Decode | Decompress the <diagram> data of a draw.io / diagrams.net file into readable mxGraphModel XML |
+| `drawio-encode` | draw.io Diagram Encode | Compress mxGraphModel XML into the encoded form draw.io stores inside <diagram> |
+| `saml-decode` | SAML Decoder | Decode a SAMLRequest / SAMLResponse (redirect binding with deflate, or POST binding Base64) into XML |
+| `saml-encode` | SAML Encoder | Encode SAML XML for the HTTP-Redirect binding (deflate + Base64 + URL-encode) and the POST binding (Base64) |
+| `php-unserialize` | PHP Unserialize | Convert PHP serialize() output (arrays, objects, sessions) into readable JSON without running PHP |
+| `php-serialize` | PHP Serialize | Convert JSON into PHP serialize() format; an object with a "__class" key becomes a PHP object |
+| `java-serialized-decode` | Java Serialized Object Viewer | Inspect a Java serialization stream (rO0AB… / AC ED 00 05) as JSON. Only parsed, never deserialized |
+| `pickle-disassemble` | Python Pickle Viewer | Disassemble a Python pickle (Base64 or hex) like pickletools.dis and flag dangerous imports. Never unpickled |
+| `otp-migration-decode` | Google Authenticator Export Decoder | Decode an otpauth-migration:// export link into otpauth:// URIs and secrets for each account |
+| `otp-migration-encode` | Google Authenticator Export Encoder | Bundle otpauth:// URIs (one per line) into an otpauth-migration:// link Google Authenticator can import |
+| `session-cookie-decode` | Session Cookie Decoder | Decode Flask, Django, Rails (signed) and cookie-session cookies to see the session data. Signatures are not verified |
+| `viewstate-decode` | ASP.NET ViewState Decoder | Decode an ASP.NET __VIEWSTATE value (/wE…) into readable JSON and show whether it carries a MAC |
+| `msgpack-decode` | MessagePack to JSON | Decode MessagePack (Base64 or hex) into readable JSON |
+| `msgpack-encode` | JSON to MessagePack | Encode JSON as MessagePack, shown as Base64 and hex |
+| `cbor-decode` | CBOR to JSON | Decode CBOR (Base64 or hex) into readable JSON |
+| `cbor-encode` | JSON to CBOR | Encode JSON as CBOR, shown as Base64 and hex |
+| `bson-decode` | BSON to JSON | Decode BSON (Base64 or hex) into readable JSON |
+| `bson-encode` | JSON to BSON | Encode JSON as BSON, shown as Base64 and hex |
+| `protobuf-decode` | Protobuf Decoder (no schema) | Decode raw Protocol Buffers bytes (Base64 or hex, gRPC frames too) into field numbers and values without a .proto file |
+| `base58-encode` | Base58 Encode | Encode text (UTF-8) as Base58 (Bitcoin alphabet) |
+| `base58-decode` | Base58 Decode | Decode Base58 back to text (binary results are shown as a hex dump) |
+| `base45-encode` | Base45 Encode | Encode text (UTF-8) as Base45 |
+| `base45-decode` | Base45 Decode | Decode Base45 back to text (binary results are shown as a hex dump) |
+| `ascii85-encode` | Ascii85 Encode | Encode text (UTF-8) as Ascii85 (Adobe <~ ~> format) |
+| `ascii85-decode` | Ascii85 Decode | Decode Ascii85 back to text (binary results are shown as a hex dump) |
+| `z85-encode` | Z85 Encode | Encode text (UTF-8) as Z85 (ZeroMQ) |
+| `z85-decode` | Z85 Decode | Decode Z85 back to text (binary results are shown as a hex dump) |
+| `base91-encode` | basE91 Encode | Encode text (UTF-8) as basE91 |
+| `base91-decode` | basE91 Decode | Decode basE91 back to text (binary results are shown as a hex dump) |
+| `quoted-printable-decode` | Quoted-Printable Decode | Decode quoted-printable email bodies (=C3=A9, soft line breaks) back to UTF-8 text |
+| `quoted-printable-encode` | Quoted-Printable Encode | Encode text as quoted-printable (RFC 2045) with 76-character soft-wrapped lines |
+| `mime-header-decode` | MIME Encoded-Word Decode | Decode email header encoded-words like =?UTF-8?B?…?= and =?ISO-8859-1?Q?…?= into text |
+| `mime-header-encode` | MIME Encoded-Word Encode | Encode non-ASCII text for an email header as =?UTF-8?B?…?= encoded-words |
+| `sourcemap-decode` | Source Map Mappings Decoder | Decode the Base64 VLQ "mappings" of a source map into generated → original positions |
+| `vlq-encode` | Base64 VLQ Encode | Encode comma- or space-separated integers as a source map Base64 VLQ segment |
+
 ---
 
 ## Formatting
