@@ -11,6 +11,7 @@ import { normalize, printJson, type NonFiniteMode, type WrapperMode } from './no
 import { GoParser, JavaParser } from './parse-bare';
 import { LiteralParser, type EscapeMode, type LiteralOptions } from './parse-literal';
 import { PRINT_R_START, PrintRParser } from './parse-print-r';
+import { emit, type EmitOptions } from './emit';
 
 export type { JsonishNode } from './ast';
 export type { Dialect } from './dialects';
@@ -18,6 +19,7 @@ export { DIALECTS, DIALECT_LABELS, isDialect } from './dialects';
 export { JsonishError, type JsonishWarning } from './errors';
 export { printJson } from './normalize';
 export { sniff, type DialectScore } from './detect';
+export { emit, stringLiteral, EMIT_TARGETS, STRING_LANGUAGES, type EmitOptions, type EmitTarget, type StringLanguage, type QuoteStyle } from './emit';
 
 export interface ConvertOptions {
   /** Force a dialect instead of detecting it. */
@@ -243,4 +245,32 @@ function parseStringified(input: string, warn: WarningSink): JsonishNode {
     throw new JsonishError('The string does not contain JSON', input, 0);
   }
   return node;
+}
+
+export interface CodeResult {
+  ok: boolean;
+  output: string;
+  language: string;
+  error?: string;
+  line?: number;
+  column?: number;
+  /** Dialect the input was read as (JSON, or any JSON-ish dialect). */
+  dialect?: Dialect;
+  warnings: string[];
+}
+
+/** JSON (or any JSON-ish input) → a language literal. */
+export function jsonToCode(input: string, opts: EmitOptions & { dialect?: Dialect | 'auto' }): CodeResult {
+  const parsed = convert(input, { dialect: opts.dialect, indent: 0 });
+  if (!parsed.ok) {
+    return { ok: false, output: '', language: 'text', error: parsed.error, line: parsed.line, column: parsed.column, warnings: [] };
+  }
+  const result = emit(parsed.ast, opts);
+  return {
+    ok: true,
+    output: result.output,
+    language: result.language,
+    dialect: parsed.dialect,
+    warnings: [...parsed.warnings.map((w) => w.message), ...result.warnings],
+  };
 }
