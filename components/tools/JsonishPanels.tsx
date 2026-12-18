@@ -378,3 +378,29 @@ function JsonishLayout(props: LayoutProps) {
     </div>
   );
 }
+
+// ── Article pages ───────────────────────────────────────────────────────────
+
+export function JsonishArticlePanel({
+  toolId,
+  preset,
+  initialInput,
+}: {
+  toolId: 'fix-json' | 'json-to-code';
+  preset?: FixJsonPreset & JsonToCodePreset;
+  initialInput?: string;
+}) {
+  return (
+    <section className="article-jsonish" aria-label={toolId === 'fix-json' ? 'Fix JSON' : 'JSON to Code Literal'}>
+      {toolId === 'fix-json' ? (
+        <FixJsonPanel standalone preset={{ dialect: preset?.dialect }} initialInput={initialInput} />
+      ) : (
+        <JsonToCodePanel
+          standalone
+          preset={{ target: preset?.target, stringLanguage: preset?.stringLanguage }}
+          initialInput={initialInput}
+        />
+      )}
+    </section>
+  );
+}
