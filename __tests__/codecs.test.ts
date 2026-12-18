@@ -452,3 +452,17 @@ describe('tool registry', () => {
     expect((await executeTool('otp-migration-decode', 'otpauth-migration://offline?data=')).error).toBeTruthy();
   });
 });
+
+describe('landing pages', () => {
+  it('have unique slugs and examples that run without errors', async () => {
+    const { CODEC_SEO_DATA } = await import('../lib/tools/seo-data-codecs');
+    const { TOOL_SEO_DATA } = await import('../lib/tools/seo-data');
+    const slugs = TOOL_SEO_DATA.map((t) => t.slug);
+    expect(slugs.length).toBe(new Set(slugs).size);
+    for (const page of CODEC_SEO_DATA) {
+      if (page.id === 'brotli-decompress' && !streamSupported('brotli')) continue;
+      const r = await executeTool(page.id, page.exampleInput ?? '');
+      expect({ slug: page.slug, error: r.error, empty: !r.output }).toEqual({ slug: page.slug, error: undefined, empty: false });
+    }
+  });
+});
