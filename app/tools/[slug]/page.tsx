@@ -4,6 +4,35 @@ import { notFound } from 'next/navigation';
 import { TOOL_SEO_DATA, TOOL_SLUG_MAP } from '@/lib/tools/seo-data';
 import { ENGINEERING_RECIPES } from '@/lib/recipes';
 import { ArticleToolPanel } from '@/components/tools/ArticleToolPanel';
+import { JsonishArticlePanel } from '@/components/tools/JsonishPanels';
+import { convert, jsonToCode } from '@/lib/jsonish';
+import '@/lib/tools/encoding';
+import { executeTool } from '@/lib/tools/registry';
+
+/** Tools whose article pages use the richer JSON-ish panel and an Example section. */
+function isJsonishTool(id: string): id is 'fix-json' | 'json-to-code' {
+  return id === 'fix-json' || id === 'json-to-code';
+}
+
+/** Runs the real converter at build time so the example output cannot drift from the tool. */
+async function exampleOutput(tool: (typeof TOOL_SEO_DATA)[number]): Promise<string | null> {
+  if (!tool.exampleInput) return null;
+  if (tool.id === 'fix-json') {
+    const r = convert(tool.exampleInput, { dialect: tool.preset?.dialect });
+    return r.ok ? r.output : null;
+  }
+  if (tool.id === 'json-to-code') {
+    const r = jsonToCode(tool.exampleInput, {
+      target: tool.preset?.target ?? 'python',
+      stringLanguage: tool.preset?.stringLanguage,
+    });
+    return r.ok ? r.output : null;
+  }
+  // Other tools: run the registered tool; an error (e.g. a codec the build's
+  // runtime lacks) just leaves the Example section out.
+  const r = await executeTool(tool.id, tool.exampleInput);
+  return r.error || !r.output || r.outputEncoding ? null : r.output;
+}
 
 /* ─────────────────────────────────────────────────────────────────────────────
    Static params — Next.js generates one page per slug at build time.
@@ -161,11 +190,12 @@ export default async function ToolPage({
   if (!tool) notFound();
 
   const { softwareApp, webApp, breadcrumb, faqPage } = buildJsonLd(tool);
+  const example = await exampleOutput(tool);
   const faqs = getToolFaqs(tool);
 
   const relatedTools = tool.relatedToolIds
     .map((id) => TOOL_SEO_DATA.find((t) => t.id === id))
-    .filter(Boolean) as typeof TOOL_SEO_DATA;
+    .filter((t) => t && t.slug !== tool.slug) as typeof TOOL_SEO_DATA;
 
   const toolHref = `/tools/${tool.slug}`;
   const relatedRecipes = ENGINEERING_RECIPES.filter((recipe) =>
@@ -210,9 +240,28 @@ export default async function ToolPage({
           <p className="feat-lead" itemProp="description">{tool.intro}</p>
         </div>
 
-        <ArticleToolPanel toolId={tool.id} title={tool.heading.split(' — ')[0].trim()} />
+        {isJsonishTool(tool.id) ? (
+          <JsonishArticlePanel toolId={tool.id} preset={tool.preset} initialInput={tool.exampleInput} />
+        ) : (
+          <ArticleToolPanel
+            toolId={tool.id}
+            title={tool.heading.split(' — ')[0].trim()}
+            initialInput={tool.exampleInput}
+          />
+        )}
 
         <div className="feat-prose">
+          {/* Worked example, with output computed by the converter itself */}
+          {example && (
+            <section className="feat-section" aria-labelledby="example-heading">
+              <h2 id="example-heading" className="feat-h2">Example</h2>
+              <p>Input:</p>
+              <pre className="feat-code-block"><code>{tool.exampleInput}</code></pre>
+              <p>Output:</p>
+              <pre className="feat-code-block"><code>{example}</code></pre>
+            </section>
+          )}
+
           {/* Body sections (long-form educational content) */}
           {tool.bodySections && tool.bodySections.length > 0 && tool.bodySections.map((section) => (
             <section key={section.heading} className="feat-section" aria-labelledby={`bs-${section.heading.replace(/\s+/g, '-').toLowerCase()}`}>
@@ -315,6 +364,9 @@ export default async function ToolPage({
               <a href={`#bs-${section.heading.replace(/\s+/g, '-').toLowerCase()}`}>{section.heading}</a>
             </li>
           ))}
+          {example && (
+            <li className="feat-toc-item"><a href="#example-heading">Example</a></li>
+          )}
           {tool.useCases.length > 0 && (
             <li className="feat-toc-item"><a href="#use-cases-heading">Use Cases</a></li>
           )}

@@ -13,9 +13,9 @@ export const metadata: Metadata = {
    We derive this from the tool id prefix rather than importing the registry to
    keep this a pure server component with no client bundle. */
 const CATEGORY_PREFIXES: { label: string; test: (id: string) => boolean }[] = [
-  { label: 'Encoding & Decoding', test: (id) => /base64|base32|url-enc|url-dec|url-pars|jwt|html-enc|html-dec|hex-|ascii-|backslash|rot1|rot4|image-dec|lz-string/.test(id) },
+  { label: 'Encoding & Decoding', test: (id) => /base64|base32|url-enc|url-dec|url-pars|jwt|html-enc|html-dec|hex-|ascii-|backslash|rot1|rot4|image-dec|lz-string|-decode$|-encode$|decompress$|compress$|serialize$|disassemble$/.test(id) },
   { label: 'Formatting',          test: (id) => /format|beautif|minif|validat|prettif/.test(id) },
-  { label: 'Conversion',          test: (id) => /to-|csv|yaml|markdown|color|number-base|unix|timestamp|seconds|roman|uuid-hex|hex-uuid/.test(id) },
+  { label: 'Conversion',          test: (id) => /to-|csv|yaml|markdown|color|number-base|unix|timestamp|seconds|roman|uuid-hex|hex-uuid|fix-json/.test(id) },
   { label: 'Generation',          test: (id) => /generat|uuid$|ulid|hash|random|lorem|qr-code|hmac|totp|nanoid/.test(id) },
   { label: 'Inspection',          test: (id) => /regex|jsonpath|string-inspect|cron|cert|preview|cidr|ip-inspect|http-status/.test(id) },
   { label: 'Text',                test: (id) => /case|sort|dedup|reverse|word-count|trim|empty|number-lines|prefix|suffix|join|extract/.test(id) },
@@ -59,7 +59,7 @@ export default function ToolsIndexPage() {
               </h2>
               <ul className="feat-tool-list">
                 {tools.map((tool) => (
-                  <li key={tool.id} className="feat-tool-row">
+                  <li key={tool.slug} className="feat-tool-row">
                     <Link href={`/tools/${tool.slug}`} className="feat-tool-name">
                       {tool.heading.split(' — ')[0].trim()}
                     </Link>

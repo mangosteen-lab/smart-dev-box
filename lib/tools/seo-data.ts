@@ -5,6 +5,11 @@
  * use cases, FAQs, related tool IDs, and target keywords.
  */
 
+import type { Dialect } from '../jsonish/dialects';
+import type { EmitTarget, StringLanguage } from '../jsonish/emit';
+import { JSONISH_SEO_DATA } from './seo-data-jsonish';
+import { CODEC_SEO_DATA } from './seo-data-codecs';
+
 export interface ToolSeoData {
   /** Tool registry id — must match ToolDefinition.id */
   id: string;
@@ -32,6 +37,10 @@ export interface ToolSeoData {
    * worked examples) without bloating the intro string.
    */
   bodySections?: { heading: string; paragraphs: string[] }[];
+  /** Options preselected in the page's tool panel (Fix JSON / JSON to Code Literal pages). */
+  preset?: { dialect?: Dialect; target?: EmitTarget; stringLanguage?: StringLanguage };
+  /** Sample input shown in the panel and in an Example section with its computed output. */
+  exampleInput?: string;
 }
 
 export const TOOL_SEO_DATA: ToolSeoData[] = [
@@ -1627,6 +1636,9 @@ export const TOOL_SEO_DATA: ToolSeoData[] = [
     keywords: ['json unescape', 'json decode string', 'unescape json online', 'unescape json', 'json unescape online', 'json remove escape', 'escape unescape'],
   },
 
+  ...JSONISH_SEO_DATA,
+  ...CODEC_SEO_DATA,
+
   {
     id: 'color-converter',
     slug: 'color-converter',
@@ -2818,11 +2830,13 @@ export const TOOL_SEO_DATA: ToolSeoData[] = [
 ];
 
 /**
- * Map from tool id → SEO data for O(1) lookup.
+ * Map from tool id → the tool's main SEO page, for O(1) lookup.
  */
-export const TOOL_SEO_MAP = new Map<string, ToolSeoData>(
-  TOOL_SEO_DATA.map((d) => [d.id, d])
-);
+export const TOOL_SEO_MAP = new Map<string, ToolSeoData>();
+// Several landing pages can share a tool id; the first entry is the tool's main page.
+for (const d of TOOL_SEO_DATA) {
+  if (!TOOL_SEO_MAP.has(d.id)) TOOL_SEO_MAP.set(d.id, d);
+}
 
 /**
  * Map from slug → SEO data for route lookup.

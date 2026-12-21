@@ -169,7 +169,7 @@ export default function Home() {
         <h2>Individual Tool Pages</h2>
         <ul>
           {TOOL_SEO_DATA.map((tool) => (
-            <li key={tool.id}>
+            <li key={tool.slug}>
               <Link href={`/tools/${tool.slug}`}>
                 {tool.heading.split(' — ')[0].trim()}
               </Link>{' '}

@@ -1,5 +1,15 @@
 import { registerTool } from '../registry';
 import { normalizeSingleQuoteJson } from '../utils';
+import {
+  EMIT_TARGETS,
+  STRING_LANGUAGES,
+  convert,
+  isDialect,
+  jsonToCode,
+  sniff,
+  type EmitTarget,
+  type StringLanguage,
+} from '../../jsonish';
 
 // ── JSON → CSV ───────────────────────────────────────────────────────────────
 
@@ -1179,5 +1189,85 @@ registerTool({
     } catch (err) {
       return { output: '', error: err instanceof Error ? err.message : 'TOML parse failed' };
     }
+  },
+});
+
+// ── JSON-ish → JSON (Fix JSON) and JSON → code literal ──────────────────────
+
+/** Above this size detection only sniffs markers instead of trial-parsing on every keystroke. */
+const FIX_JSON_DETECT_PARSE_LIMIT = 512 * 1024;
+
+registerTool({
+  id: 'fix-json',
+  name: 'Fix JSON / Convert to JSON',
+  category: 'Conversion',
+  description:
+    'Convert JSON-like dumps (Python dict, JS object / JSON5, JSONC, Java toString, Go %v, Ruby hash, PHP array, MongoDB shell, stringified JSON, NDJSON) to strict JSON',
+  keywords: [
+    'fix json', 'repair json', 'json5', 'jsonc', 'python dict', 'java tostring', 'lombok', 'go struct',
+    'ruby hash', 'php array', 'print_r', 'var_export', 'mongodb', 'objectid', 'isodate', 'ndjson',
+    'json lines', 'stringified json', 'convert to json', 'relaxed json',
+  ],
+  outputExtension: 'json',
+  detect: (input) => {
+    const t = input.trim();
+    if (!t) return 0;
+    try {
+      const parsed: unknown = JSON.parse(t);
+      // Valid JSON belongs to the JSON Formatter, unless it is JSON wrapped in a string.
+      if (typeof parsed !== 'string') return 0;
+      const inner = parsed.trim();
+      return inner.startsWith('{') || inner.startsWith('[') ? 0.92 : 0;
+    } catch {
+      /* not strict JSON: fall through */
+    }
+    if (t.length > FIX_JSON_DETECT_PARSE_LIMIT) {
+      const top = sniff(t).find((c) => c.dialect !== 'json');
+      return top && top.confidence >= 0.85 ? 0.85 : 0;
+    }
+    const result = convert(t);
+    if (!result.ok || result.dialect === 'json') return 0;
+    // Outranks the JSON Formatter's 0.6 / 0.9 guesses for brace-wrapped input.
+    if (result.confidence >= 0.8) return 0.92;
+    return result.confidence >= 0.5 ? 0.5 : 0;
+  },
+  execute: (input, options) => {
+    const result = convert(input, {
+      dialect: isDialect(options?.dialect) ? options.dialect : 'auto',
+      indent: typeof options?.indent === 'number' || typeof options?.indent === 'string' ? options.indent : 2,
+      inferTypes: typeof options?.inferTypes === 'boolean' ? options.inferTypes : undefined,
+      wrapperMode: options?.wrapperMode === 'extended' ? 'extended' : 'plain',
+      nonFinite: options?.nonFinite === 'string' ? 'string' : 'null',
+      unwrapNested: typeof options?.unwrapNested === 'boolean' ? options.unwrapNested : undefined,
+    });
+    if (!result.ok) return { output: '', error: result.error };
+    return { output: result.output, outputLanguage: 'json' };
+  },
+});
+
+registerTool({
+  id: 'json-to-code',
+  name: 'JSON to Code Literal',
+  category: 'Conversion',
+  description:
+    'Turn JSON into a Python dict, JavaScript object, PHP array, Ruby hash, Java Map.of / List.of, or an escaped string literal',
+  keywords: [
+    'json to python', 'json to python dict', 'json to javascript object', 'json to php array',
+    'json to ruby hash', 'json to java map', 'map.of', 'string literal', 'escape json string', 'code literal',
+  ],
+  outputExtension: 'txt',
+  detect: () => 0,
+  execute: (input, options) => {
+    const target = EMIT_TARGETS.some((t) => t.id === options?.target) ? (options!.target as EmitTarget) : 'python';
+    const result = jsonToCode(input, {
+      target,
+      stringLanguage: STRING_LANGUAGES.some((l) => l.id === options?.stringLanguage)
+        ? (options!.stringLanguage as StringLanguage)
+        : undefined,
+      quote: options?.quote === 'double' ? 'double' : 'single',
+      indent: typeof options?.indent === 'number' ? options.indent : 2,
+    });
+    if (!result.ok) return { output: '', error: result.error };
+    return { output: result.output, outputLanguage: result.language };
   },
 });
