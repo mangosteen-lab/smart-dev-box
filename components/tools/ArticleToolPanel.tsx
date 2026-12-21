@@ -7,6 +7,8 @@ import type { ToolResult } from '@/lib/tools/types';
 type ArticleToolPanelProps = {
   toolId: string;
   title: string;
+  /** Prefills the input, e.g. with the page's worked example. */
+  initialInput?: string;
 };
 
 const ACTION_GROUPS: Record<string, string[]> = {
@@ -44,6 +46,46 @@ const ACTION_GROUPS: Record<string, string[]> = {
   'js-beautifier': ['js-beautifier', 'js-minifier', 'js-validate'],
   'js-minifier': ['js-minifier', 'js-beautifier', 'js-validate'],
   'js-validate': ['js-validate', 'js-beautifier', 'js-minifier'],
+  'gzip-decompress': ['gzip-decompress', 'gzip-compress', 'zlib-compress', 'deflate-compress'],
+  'gzip-compress': ['gzip-compress', 'gzip-decompress', 'zlib-compress', 'deflate-compress'],
+  'zlib-compress': ['zlib-compress', 'gzip-decompress', 'gzip-compress', 'deflate-compress'],
+  'deflate-compress': ['deflate-compress', 'gzip-decompress', 'gzip-compress', 'zlib-compress'],
+  'plantuml-decode': ['plantuml-decode', 'plantuml-encode'],
+  'plantuml-encode': ['plantuml-encode', 'plantuml-decode'],
+  'kroki-decode': ['kroki-decode', 'kroki-encode'],
+  'kroki-encode': ['kroki-encode', 'kroki-decode'],
+  'mermaid-live-decode': ['mermaid-live-decode', 'mermaid-live-encode'],
+  'mermaid-live-encode': ['mermaid-live-encode', 'mermaid-live-decode'],
+  'drawio-decode': ['drawio-decode', 'drawio-encode'],
+  'drawio-encode': ['drawio-encode', 'drawio-decode'],
+  'saml-decode': ['saml-decode', 'saml-encode'],
+  'saml-encode': ['saml-encode', 'saml-decode'],
+  'php-unserialize': ['php-unserialize', 'php-serialize'],
+  'php-serialize': ['php-serialize', 'php-unserialize'],
+  'otp-migration-decode': ['otp-migration-decode', 'otp-migration-encode'],
+  'otp-migration-encode': ['otp-migration-encode', 'otp-migration-decode'],
+  'msgpack-decode': ['msgpack-decode', 'msgpack-encode'],
+  'msgpack-encode': ['msgpack-encode', 'msgpack-decode'],
+  'cbor-decode': ['cbor-decode', 'cbor-encode'],
+  'cbor-encode': ['cbor-encode', 'cbor-decode'],
+  'bson-decode': ['bson-decode', 'bson-encode'],
+  'bson-encode': ['bson-encode', 'bson-decode'],
+  'base58-decode': ['base58-decode', 'base58-encode'],
+  'base58-encode': ['base58-encode', 'base58-decode'],
+  'base45-decode': ['base45-decode', 'base45-encode'],
+  'base45-encode': ['base45-encode', 'base45-decode'],
+  'ascii85-decode': ['ascii85-decode', 'ascii85-encode'],
+  'ascii85-encode': ['ascii85-encode', 'ascii85-decode'],
+  'z85-decode': ['z85-decode', 'z85-encode'],
+  'z85-encode': ['z85-encode', 'z85-decode'],
+  'base91-decode': ['base91-decode', 'base91-encode'],
+  'base91-encode': ['base91-encode', 'base91-decode'],
+  'quoted-printable-decode': ['quoted-printable-decode', 'quoted-printable-encode'],
+  'quoted-printable-encode': ['quoted-printable-encode', 'quoted-printable-decode'],
+  'mime-header-decode': ['mime-header-decode', 'mime-header-encode'],
+  'mime-header-encode': ['mime-header-encode', 'mime-header-decode'],
+  'sourcemap-decode': ['sourcemap-decode', 'vlq-encode'],
+  'vlq-encode': ['vlq-encode', 'sourcemap-decode'],
 };
 
 const UNSUPPORTED_ARTICLE_TOOL_IDS = new Set([
@@ -86,6 +128,8 @@ function getPlaceholder(toolName: string) {
   if (/HTML/i.test(toolName)) return 'Paste HTML here...';
   if (/CSS/i.test(toolName)) return 'Paste CSS here...';
   if (/SQL/i.test(toolName)) return 'Paste SQL here...';
+  if (/Gzip|Zlib|Deflate|Brotli|LZ4|Snappy/i.test(toolName)) return /Compress \(/i.test(toolName) ? 'Paste text to compress...' : 'Paste Base64 or hex data here...';
+  if (/MessagePack|CBOR|BSON|Protobuf|Pickle|Java Serialized/i.test(toolName)) return /^JSON to/i.test(toolName) ? 'Paste JSON here...' : 'Paste Base64 or hex bytes here...';
   return 'Paste input here...';
 }
 
@@ -121,10 +165,10 @@ function getDetectedActionId(
   return fallbackToolId;
 }
 
-export function ArticleToolPanel({ toolId, title }: ArticleToolPanelProps) {
+export function ArticleToolPanel({ toolId, title, initialInput = '' }: ArticleToolPanelProps) {
   const actions = useMemo(() => getArticleActions(toolId), [toolId]);
   const [activeToolId, setActiveToolId] = useState(toolId);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(initialInput);
   const [result, setResult] = useState<ToolResult | null>(null);
   const [copied, setCopied] = useState(false);
 

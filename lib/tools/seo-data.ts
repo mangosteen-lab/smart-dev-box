@@ -8,6 +8,7 @@
 import type { Dialect } from '../jsonish/dialects';
 import type { EmitTarget, StringLanguage } from '../jsonish/emit';
 import { JSONISH_SEO_DATA } from './seo-data-jsonish';
+import { CODEC_SEO_DATA } from './seo-data-codecs';
 
 export interface ToolSeoData {
   /** Tool registry id — must match ToolDefinition.id */
@@ -1636,6 +1637,7 @@ export const TOOL_SEO_DATA: ToolSeoData[] = [
   },
 
   ...JSONISH_SEO_DATA,
+  ...CODEC_SEO_DATA,
 
   {
     id: 'color-converter',

@@ -635,3 +635,5 @@ export function detectBase64(input: string): number {
   }
   return clean.length >= 24 && /[0-9+/=]/.test(clean) ? 0.5 : 0;
 }
+
+import './codecs';
