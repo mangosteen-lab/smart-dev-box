@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { RelatedArticles } from '@/components/features/RelatedArticles';
+import { CODEC_SEO_DATA } from '@/lib/tools/seo-data-codecs';
+import { JSONISH_SEO_DATA } from '@/lib/tools/seo-data-jsonish';
 
 /* ── Tool data ────────────────────────────────────────────────────────────── */
 
@@ -154,6 +156,76 @@ const TOOLS: Array<{
   },
 ];
 
+/* Categories for the newer tools are built from their landing-page data, so
+   names, descriptions and links stay in step with /tools/<slug>. */
+const PAGE_BY_SLUG = new Map([...JSONISH_SEO_DATA, ...CODEC_SEO_DATA].map((p) => [p.slug, p]));
+
+function fromPages(slugs: string[]) {
+  return slugs.map((slug) => {
+    const page = PAGE_BY_SLUG.get(slug);
+    if (!page) throw new Error(`features/tools: no landing page for ${slug}`);
+    return {
+      name: page.heading.split(' — ')[0].replace(/ Online$/, ''),
+      desc: page.metaDescription.split(/(?<=\.)\s/)[0],
+      slug,
+    };
+  });
+}
+
+TOOLS.push(
+  {
+    id: 'json-repair',
+    category: 'JSON Repair & Code Literals',
+    description: 'Turn almost-JSON from logs, REPLs and debuggers into valid JSON, and turn JSON back into code.',
+    tools: fromPages([
+      'fix-json', 'python-dict-to-json', 'java-tostring-to-json', 'json5-to-json', 'go-struct-to-json',
+      'php-array-to-json', 'ruby-hash-to-json', 'mongodb-shell-to-json', 'unescape-stringified-json',
+      'json-to-code-literal', 'json-to-python-dict',
+    ]),
+  },
+  {
+    id: 'compression',
+    category: 'Compression',
+    description: 'Compress and decompress Base64 or hex payloads with gzip, zlib, deflate, Brotli, LZ4 and Snappy.',
+    tools: fromPages([
+      'gzip-decompress', 'zlib-decompress', 'gzip-compress', 'zlib-compress', 'deflate-compress',
+      'brotli-decompress', 'lz4-decompress', 'snappy-decompress',
+    ]),
+  },
+  {
+    id: 'binary-formats',
+    category: 'Binary & Serialized Data',
+    description: 'Read and write binary serialization formats, and inspect language-specific serialized objects safely.',
+    tools: fromPages([
+      'messagepack-to-json', 'json-to-messagepack', 'cbor-to-json', 'json-to-cbor', 'bson-to-json',
+      'json-to-bson', 'protobuf-decoder', 'php-unserialize', 'php-serialize',
+      'java-serialized-object-viewer', 'python-pickle-viewer',
+    ]),
+  },
+  {
+    id: 'links-tokens',
+    category: 'Diagram Links, SSO & Tokens',
+    description: 'Decode and build the compressed payloads inside diagram URLs, SAML messages, 2FA exports and web session tokens.',
+    tools: fromPages([
+      'plantuml-decoder', 'plantuml-encoder', 'kroki-decoder', 'kroki-encoder', 'mermaid-live-decoder',
+      'mermaid-live-encoder', 'drawio-decoder', 'drawio-encoder', 'saml-decoder', 'saml-encoder',
+      'google-authenticator-export-decoder', 'google-authenticator-import-generator',
+      'session-cookie-decoder', 'viewstate-decoder',
+    ]),
+  },
+  {
+    id: 'base-n',
+    category: 'Base-N, Email & Source Map Encodings',
+    description: 'Encode and decode Base58, Base45, Ascii85, Z85, basE91, quoted-printable, MIME encoded-words and source map VLQ.',
+    tools: fromPages([
+      'base58-decode', 'base58-encode', 'base45-decode', 'base45-encode', 'ascii85-decode', 'ascii85-encode',
+      'z85-decode', 'z85-encode', 'base91-decode', 'base91-encode', 'quoted-printable-decode',
+      'quoted-printable-encode', 'mime-encoded-word-decoder', 'mime-encoded-word-encoder',
+      'source-map-decoder', 'base64-vlq-encoder',
+    ]),
+  },
+);
+
 const TOTAL = TOOLS.reduce((sum, cat) => sum + cat.tools.length, 0);
 const CATEGORY_NAMES = TOOLS.map((c) => c.category).join(', ');
 
@@ -162,7 +234,7 @@ const CATEGORY_NAMES = TOOLS.map((c) => c.category).join(', ');
 export const metadata: Metadata = {
   title: `${TOTAL}+ Built-in Developer Tools — Complete List | SmartDevBox`,
   description:
-    `SmartDevBox ships with ${TOTAL} free, browser-based developer tools across 6 categories: ${CATEGORY_NAMES}. ` +
+    `SmartDevBox ships with ${TOTAL} free, browser-based developer tools across ${TOOLS.length} categories: ${CATEGORY_NAMES}. ` +
     `Every tool runs entirely client-side — no sign-up, no install, no data sent to a server.`,
   keywords: [
     'developer tools list',
@@ -184,7 +256,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${TOTAL}+ Built-in Developer Tools | SmartDevBox`,
     description:
-      `Complete list of every tool in SmartDevBox: encoding, formatting, conversion, generation, inspection, and text — ` +
+      `Complete list of every tool in SmartDevBox: encoding, formatting, conversion, compression, binary formats, generation, inspection, and text — ` +
       `all ${TOTAL} tools are free and run entirely in your browser.`,
     url: 'https://smartdevbox.com/features/tools',
     type: 'article',
@@ -193,7 +265,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${TOTAL}+ Built-in Developer Tools | SmartDevBox`,
     description:
-      `${TOTAL} free, browser-based developer tools across 6 categories. No sign-up. No install. 100% client-side.`,
+      `${TOTAL} free, browser-based developer tools across ${TOOLS.length} categories. No sign-up. No install. 100% client-side.`,
   },
 };
 
