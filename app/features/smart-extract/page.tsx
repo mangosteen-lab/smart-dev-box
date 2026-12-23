@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { RelatedArticles } from '@/components/features/RelatedArticles';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
-  title: 'Smart Extract — Pull JSON, XML, Dates, URLs & Emails from Mixed Text | SmartDevBox',
+  title: 'Smart Extract — Pull JSON, XML, Dates, URLs & Emails from Mixed Text',
   description:
     'SmartDevBox Extract Sections scans any mixed-format text and pulls out every embedded JSON object, XML element, HTML block, ISO date, URL, and email address — with exact line, column, and byte-offset metadata. No regex, no setup.',
   keywords: [
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/features/smart-extract' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article',
     siteName: 'SmartDevBox',
     title: 'Smart Extract — JSON, XML, Dates, URLs & Emails from Mixed Text | SmartDevBox',

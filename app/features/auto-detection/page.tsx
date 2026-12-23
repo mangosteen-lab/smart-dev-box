@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { RelatedArticles } from '@/components/features/RelatedArticles';
+import { TOOL_COUNT } from '@/lib/seo/stats';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'Auto Format Detection — Paste Anything, We Figure It Out',
@@ -18,6 +20,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/features/auto-detection' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article',
     siteName: 'SmartDevBox',
     title: 'Auto Format Detection | SmartDevBox',
@@ -86,7 +89,7 @@ const howToJsonLd = {
       '@type': 'HowToStep',
       position: 3,
       name: 'Wait 600 ms',
-      text: 'After a 600 ms debounce, the detection engine scores your input against all 98+ tools. The highest-scoring tool (above 0.8 confidence) runs automatically.',
+      text: `After a 600 ms debounce, the detection engine scores your input against all ${TOOL_COUNT} tools. The highest-scoring tool (above 0.8 confidence) runs automatically.`,
     },
     {
       '@type': 'HowToStep',
@@ -151,7 +154,7 @@ export default function AutoDetectionPage() {
           <p>
             SmartDevBox includes a real-time format detection engine that runs the
             moment you paste or type text into the input area. It scores your input
-            against every one of the 97+ built-in tools simultaneously, identifies the
+            against every one of the {TOOL_COUNT} built-in tools simultaneously, identifies the
             most likely format with a confidence percentage, and automatically applies
             the correct tool — all before you have time to look for a menu.
           </p>
@@ -211,7 +214,7 @@ export default function AutoDetectionPage() {
             </span>
             <p>
               AI mode is <strong>disabled by default</strong> and requires your own OpenAI
-              API key. All 97+ tools work fully without it.
+              API key. All {TOOL_COUNT} tools work fully without it.
             </p>
           </div>
           <p>

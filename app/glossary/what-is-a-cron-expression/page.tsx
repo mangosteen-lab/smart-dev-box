@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'What Is a Cron Expression? Syntax, Fields & Examples',
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/glossary/what-is-a-cron-expression' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article', siteName: 'SmartDevBox',
     title: 'What Is a Cron Expression? Syntax, Fields & Examples',
     description: 'Learn cron syntax — 5 fields, special characters, and common schedule patterns. Parse any cron expression for free.',
@@ -48,8 +50,7 @@ const breadcrumbJsonLd = {
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'SmartDevBox', item: 'https://smartdevbox.com' },
-    { '@type': 'ListItem', position: 2, name: 'Glossary', item: 'https://smartdevbox.com/glossary/what-is-a-cron-expression' },
-    { '@type': 'ListItem', position: 3, name: 'What Is a Cron Expression?', item: 'https://smartdevbox.com/glossary/what-is-a-cron-expression' },
+    { '@type': 'ListItem', position: 2, name: 'What Is a Cron Expression?', item: 'https://smartdevbox.com/glossary/what-is-a-cron-expression' },
   ],
 };
 

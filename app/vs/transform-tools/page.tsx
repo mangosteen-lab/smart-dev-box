@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { ComparisonPage } from '@/components/features/ComparisonPage';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'SmartDevBox vs Transform.tools — Developer Converter Comparison',
   description: 'Compare SmartDevBox and Transform.tools for format conversion, model generation, validation, inspection, and everyday developer tasks.',
-  alternates: { canonical: 'https://smartdevbox.com/vs/transform-tools' },
-};
+  path: '/vs/transform-tools',
+  absoluteTitle: true,
+});
 
 export default function VsTransformToolsPage() {
   return (

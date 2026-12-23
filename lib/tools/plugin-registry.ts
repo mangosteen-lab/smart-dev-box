@@ -64,6 +64,11 @@ export function getGeneratorPlugins(): GeneratorEntry[] {
 /** IDs of currently-loaded detector plugins, so we can unregister on reload. */
 const loadedDetectorIds = new Set<string>();
 
+/** True for tools registered from a user plugin (their ids are user-chosen text). */
+export function isPluginToolId(id: string): boolean {
+  return loadedDetectorIds.has(id);
+}
+
 // ── Compile ───────────────────────────────────────────────────────────────────
 
 /**

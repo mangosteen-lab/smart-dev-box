@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'What Is XML? Syntax, Structure & How It Differs from JSON',
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/glossary/what-is-xml' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article', siteName: 'SmartDevBox',
     title: 'What Is XML? Syntax, Structure & How It Differs from JSON',
     description: 'XML is a tag-based hierarchical data format. Learn its syntax rules, when to use it, and how it compares to JSON.',
@@ -48,8 +50,7 @@ const breadcrumbJsonLd = {
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'SmartDevBox', item: 'https://smartdevbox.com' },
-    { '@type': 'ListItem', position: 2, name: 'Glossary', item: 'https://smartdevbox.com/glossary/what-is-xml' },
-    { '@type': 'ListItem', position: 3, name: 'What Is XML?', item: 'https://smartdevbox.com/glossary/what-is-xml' },
+    { '@type': 'ListItem', position: 2, name: 'What Is XML?', item: 'https://smartdevbox.com/glossary/what-is-xml' },
   ],
 };
 

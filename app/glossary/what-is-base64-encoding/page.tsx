@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'What Is Base64 Encoding? Definition, Examples & How It Works',
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/glossary/what-is-base64-encoding' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article',
     siteName: 'SmartDevBox',
     title: 'What Is Base64 Encoding? Definition, Examples & How It Works',
@@ -95,8 +97,7 @@ const breadcrumbJsonLd = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'SmartDevBox', item: 'https://smartdevbox.com' },
-    { '@type': 'ListItem', position: 2, name: 'Glossary', item: 'https://smartdevbox.com/glossary/what-is-base64-encoding' },
-    { '@type': 'ListItem', position: 3, name: 'What Is Base64 Encoding?', item: 'https://smartdevbox.com/glossary/what-is-base64-encoding' },
+    { '@type': 'ListItem', position: 2, name: 'What Is Base64 Encoding?', item: 'https://smartdevbox.com/glossary/what-is-base64-encoding' },
   ],
 };
 

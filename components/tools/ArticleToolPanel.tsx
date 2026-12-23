@@ -3,12 +3,32 @@
 import { useMemo, useState } from 'react';
 import { getToolById } from '@/lib/tools';
 import type { ToolResult } from '@/lib/tools/types';
+import type { ToolExample } from '@/lib/tools/seo-data';
+import { track, errorCategoryFor } from '@/lib/analytics';
+import { toolAnalyticsParams, trackToolOutcome } from '@/lib/tools/run-tracked';
 
 type ArticleToolPanelProps = {
   toolId: string;
   title: string;
   /** Prefills the input, e.g. with the page's worked example. */
   initialInput?: string;
+  /** One-click examples shown above the panel. */
+  examples?: ToolExample[];
+  /** When set, errors point the reader to the page's troubleshooting section. */
+  troubleshootingAnchor?: string;
+};
+
+/** Extra inputs a tool needs besides the main text (passed as execute options). */
+type OptionField = { key: string; label: string; placeholder?: string; defaultValue?: string; width?: string };
+
+const OPTION_FIELDS: Record<string, OptionField[]> = {
+  'regex-tester': [
+    { key: 'pattern', label: 'Pattern', placeholder: 'e.g. \\b[\\w.+-]+@[\\w-]+\\.[\\w.]+\\b' },
+    { key: 'flags', label: 'Flags', placeholder: 'g', defaultValue: 'g', width: '5.5rem' },
+  ],
+  'jsonpath-evaluator': [
+    { key: 'path', label: 'JSONPath', placeholder: '$.store.book[*].title', defaultValue: '$' },
+  ],
 };
 
 const ACTION_GROUPS: Record<string, string[]> = {
@@ -91,7 +111,6 @@ const ACTION_GROUPS: Record<string, string[]> = {
 const UNSUPPORTED_ARTICLE_TOOL_IDS = new Set([
   'qr-code',
   'hmac-generator',
-  'regex-tester',
   'uuid-generator',
   'ulid-generator',
   'random-string',
@@ -165,20 +184,26 @@ function getDetectedActionId(
   return fallbackToolId;
 }
 
-export function ArticleToolPanel({ toolId, title, initialInput = '' }: ArticleToolPanelProps) {
+export function ArticleToolPanel({ toolId, title, initialInput = '', examples = [], troubleshootingAnchor }: ArticleToolPanelProps) {
   const actions = useMemo(() => getArticleActions(toolId), [toolId]);
   const [activeToolId, setActiveToolId] = useState(toolId);
   const [input, setInput] = useState(initialInput);
   const [result, setResult] = useState<ToolResult | null>(null);
   const [copied, setCopied] = useState(false);
+  const [options, setOptions] = useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {};
+    for (const f of OPTION_FIELDS[toolId] ?? []) if (f.defaultValue) initial[f.key] = f.defaultValue;
+    return { ...initial, ...(examples[0]?.options ?? {}) };
+  });
 
   if (actions.length === 0) return null;
 
   const activeTool = actions.find((action) => action.id === activeToolId) ?? actions[0];
   const activeToolName = activeTool.name;
   const hasOutput = Boolean(result?.output || result?.error);
+  const optionFields = OPTION_FIELDS[activeTool.id] ?? [];
 
-  const runTool = async (nextToolId = activeTool.id) => {
+  const runTool = async (nextToolId = activeTool.id, value = input, opts = options) => {
     const nextTool = getToolById(nextToolId);
     if (!nextTool) {
       setResult({ output: '', error: `Unknown tool: ${nextToolId}` });
@@ -187,20 +212,36 @@ export function ArticleToolPanel({ toolId, title, initialInput = '' }: ArticleTo
 
     setActiveToolId(nextToolId);
     setCopied(false);
+    const base = { ...toolAnalyticsParams(nextToolId), surface: 'tool_page' as const };
 
-    if (!input.trim() && !ALLOW_EMPTY_INPUT.has(nextToolId)) {
+    if (!value.trim() && !ALLOW_EMPTY_INPUT.has(nextToolId)) {
       setResult({ output: '', error: 'Paste input first.' });
+      track('tool_error', { ...base, error_category: 'empty_input' });
       return;
     }
 
+    track('tool_run', base);
     try {
-      setResult(await nextTool.execute(input));
+      const next = await nextTool.execute(value, opts);
+      setResult(next);
+      trackToolOutcome(nextToolId, 'tool_page', next);
     } catch (err) {
       setResult({
         output: '',
         error: err instanceof Error ? err.message : String(err),
       });
+      track('tool_error', { ...base, error_category: errorCategoryFor({ thrown: true }) });
     }
+  };
+
+  const loadExample = (index: number) => {
+    const ex = examples[index];
+    if (!ex) return;
+    const nextOptions = { ...options, ...(ex.options ?? {}) };
+    setInput(ex.input);
+    setOptions(nextOptions);
+    track('example_loaded', { ...toolAnalyticsParams(ex.toolId ?? toolId), surface: 'tool_page', example_index: index });
+    void runTool(ex.toolId ?? toolId, ex.input, nextOptions);
   };
 
   const handleInputChange = (value: string) => {
@@ -215,8 +256,6 @@ export function ArticleToolPanel({ toolId, title, initialInput = '' }: ArticleTo
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1400);
     } catch {
       const el = document.createElement('textarea');
       el.value = text;
@@ -224,13 +263,30 @@ export function ArticleToolPanel({ toolId, title, initialInput = '' }: ArticleTo
       el.select();
       document.execCommand('copy');
       document.body.removeChild(el);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1400);
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1400);
+    track('copy_result', { ...toolAnalyticsParams(activeTool.id), surface: 'tool_page' });
   };
 
   return (
     <section className="article-tool-panel" data-testid="article-tool-panel" aria-label={title}>
+      {examples.length > 0 && (
+        <div className="article-tool-examples" role="group" aria-label="Load an example">
+          <span className="article-tool-examples-label">Try an example:</span>
+          {examples.map((ex, i) => (
+            <button
+              key={ex.label}
+              type="button"
+              className="article-tool-example"
+              data-testid="article-tool-example"
+              onClick={() => loadExample(i)}
+            >
+              {ex.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="article-tool-header">
         <div className="article-tool-title">
           <span className="article-tool-dot" />
@@ -253,6 +309,34 @@ export function ArticleToolPanel({ toolId, title, initialInput = '' }: ArticleTo
           })}
         </div>
       </div>
+
+      {optionFields.length > 0 && (
+        <div className="article-tool-options">
+          {optionFields.map((f) => (
+            <label key={f.key} className="article-tool-option" style={f.width ? { flex: `0 0 ${f.width}` } : undefined}>
+              <span className="article-tool-pane-label">{f.label}</span>
+              <input
+                type="text"
+                data-testid={`article-tool-option-${f.key}`}
+                value={options[f.key] ?? ''}
+                placeholder={f.placeholder}
+                spellCheck={false}
+                autoComplete="off"
+                onChange={(e) => {
+                  setOptions({ ...options, [f.key]: e.target.value });
+                  setResult(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    runTool();
+                  }
+                }}
+              />
+            </label>
+          ))}
+        </div>
+      )}
 
       <div className="article-tool-grid">
         <label className="article-tool-pane">
@@ -294,10 +378,20 @@ export function ArticleToolPanel({ toolId, title, initialInput = '' }: ArticleTo
           >
             {!hasOutput && (
               <span className="article-tool-empty">
-                {activeToolName} output appears here.
+                {activeToolName} output appears here. Press a button above or Ctrl/Cmd+Enter.
               </span>
             )}
-            {result?.error && <span>{result.error}</span>}
+            {result?.error && (
+              <span>
+                {result.error}
+                {troubleshootingAnchor && (
+                  <>
+                    {' '}
+                    <a href={`#${troubleshootingAnchor}`} className="article-tool-help">See troubleshooting</a>
+                  </>
+                )}
+              </span>
+            )}
             {result && !result.error && result.outputEncoding === 'base64' && (
               <span>Binary output generated.</span>
             )}

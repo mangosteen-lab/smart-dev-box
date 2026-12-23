@@ -2,9 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDevboxStore } from '@/store/devbox';
-import { runDetection, executeTool } from '@/lib/tools';
+import { runDetection } from '@/lib/tools';
 
 import '@/lib/tools';
+import { runToolTracked, toolAnalyticsParams } from '@/lib/tools/run-tracked';
+import { track } from '@/lib/analytics';
+import type { DetectionResult } from '@/lib/tools/types';
+import { HOME_EXAMPLES, topDetection } from '@/lib/home-examples';
 
 const PLACEHOLDER = `Paste anything here — JSON, Base64, XML, timestamps, JWT tokens, UUIDs, URLs…`;
 
@@ -46,49 +50,9 @@ async function runOCR(
 }
 
 // Rotating example snippets shown in empty state
-const EXAMPLES: { label: string; hint: string; value: string }[] = [
-  {
-    label: 'JSON',
-    hint: 'Format / inspect',
-    value: '{"user":{"id":42,"name":"Ada Lovelace","roles":["admin","editor"],"active":true}}',
-  },
-  {
-    label: 'Base64',
-    hint: 'Decode',
-    value: 'SGVsbG8gZnJvbSBTbWFydERldkJveA==',
-  },
-  {
-    label: 'JWT',
-    hint: 'Inspect claims',
-    value: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
-  },
-  {
-    label: 'URL',
-    hint: 'Parse & inspect',
-    value: 'https://api.example.com/v2/users?page=1&limit=20&sort=created_at#results',
-  },
-  {
-    label: 'Timestamp',
-    hint: 'Convert to date',
-    value: '1716825600',
-  },
-  {
-    label: 'UUID',
-    hint: 'Inspect',
-    value: '550e8400-e29b-41d4-a716-446655440000',
-  },
-  {
-    label: 'SQL',
-    hint: 'Format',
-    value: 'SELECT u.id,u.name,COUNT(o.id) AS orders FROM users u LEFT JOIN orders o ON o.user_id=u.id WHERE u.active=1 GROUP BY u.id ORDER BY orders DESC LIMIT 10',
-  },
-  {
-    label: 'XML',
-    hint: 'Format',
-    value: '<catalog><book id="1"><title>Design Patterns</title><author>GoF</author><price>49.99</price></book></catalog>',
-  },
-];
+const EXAMPLES = HOME_EXAMPLES;
 
+/** Best suggestion as the detection bar shows it (same threshold and exclusions). */
 export function UniversalInput() {
   const { input, setInput, setDetectionResults, addOutput, activeToolId, setIsAiLoading, aiEnabled } =
     useDevboxStore();
@@ -98,6 +62,33 @@ export function UniversalInput() {
   const [ocrProgress, setOcrProgress] = useState<number | null>(null); // null = idle, 0-100 = running
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastDetectRef = useRef<string | null>(null);
+
+  /** Reports auto_detect_success / _failure once per change of the detected tool (never the input). */
+  const reportDetection = useCallback((value: string, results: DetectionResult[]) => {
+    if (!value.trim()) {
+      lastDetectRef.current = null;
+      return;
+    }
+    const top = topDetection(results);
+    const key = top?.toolId ?? 'none';
+    if (key === lastDetectRef.current) return;
+    lastDetectRef.current = key;
+    const candidate_count = results.filter((r) => r.confidence >= 0.3).length;
+    if (top) track('auto_detect_success', { ...toolAnalyticsParams(top.toolId), surface: 'home', candidate_count });
+    else track('auto_detect_failure', { surface: 'home', candidate_count });
+  }, []);
+
+  const loadExample = (index: number) => {
+    const ex = EXAMPLES[index];
+    const results = runDetection(ex.value);
+    setInput(ex.value);
+    setDetectionResults(results);
+    const top = topDetection(results);
+    track('example_loaded', { ...(top ? toolAnalyticsParams(top.toolId) : {}), surface: 'home', example_index: index });
+    reportDetection(ex.value, results);
+    textareaRef.current?.focus();
+  };
 
   // Rotate example hint every 3 seconds when input is empty
   useEffect(() => {
@@ -116,9 +107,10 @@ export function UniversalInput() {
       debounceRef.current = setTimeout(() => {
         const results = runDetection(value);
         setDetectionResults(results);
+        reportDetection(value, results);
       }, 300);
     },
-    [setInput, setDetectionResults]
+    [setInput, setDetectionResults, reportDetection]
   );
 
   /** OCR an image file and feed extracted text into the input pipeline */
@@ -139,7 +131,7 @@ export function UniversalInput() {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault();
         if (activeToolId && input.trim()) {
-          const result = await executeTool(activeToolId, input);
+          const result = await runToolTracked(activeToolId, input, 'keyboard');
           addOutput({ toolId: activeToolId, toolName: activeToolId, result, timestamp: Date.now() });
         }
       }
@@ -225,7 +217,7 @@ export function UniversalInput() {
         const effectiveInput = correctedInput || input;
         if (correctedInput) setInput(correctedInput);
         useDevboxStore.getState().setActiveToolId(data.toolId);
-        const result = await executeTool(data.toolId, effectiveInput);
+        const result = await runToolTracked(data.toolId, effectiveInput, 'ai_router');
         addOutput({
           toolId: data.toolId,
           toolName: data.toolId,
@@ -340,12 +332,8 @@ export function UniversalInput() {
             {/* Prominent Try button */}
             <div style={{ pointerEvents: 'auto', marginBottom: '10px' }}>
               <button
-                onClick={() => {
-                  const sample = EXAMPLES[0]; // JSON
-                  setInput(sample.value);
-                  setDetectionResults(runDetection(sample.value));
-                  textareaRef.current?.focus();
-                }}
+                data-testid="home-try-sample"
+                onClick={() => loadExample(0)}
                 style={{
                   display: 'flex', alignItems: 'center', gap: '8px',
                   padding: '8px 16px', borderRadius: '6px',
@@ -370,11 +358,9 @@ export function UniversalInput() {
               {EXAMPLES.map((ex, i) => (
                 <button
                   key={ex.label}
-                  onClick={() => {
-                    setInput(ex.value);
-                    setDetectionResults(runDetection(ex.value));
-                    textareaRef.current?.focus();
-                  }}
+                  type="button"
+                  data-testid="home-example"
+                  onClick={() => loadExample(i)}
                   style={{
                     fontSize: 'var(--fs-2xs)',
                     padding: '3px 9px',

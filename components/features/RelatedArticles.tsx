@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { TOOL_COUNT } from '@/lib/seo/stats';
 
 export type FeatureSlug =
   | 'auto-detection'
@@ -26,7 +27,7 @@ const ALL_PAGES: Record<
   },
   'tools': {
     href: '/features/tools',
-    label: 'All 97+ Tools',
+    label: `All ${TOOL_COUNT} Tools`,
     desc: 'Browse the complete built-in tool list across all 6 categories.',
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none"

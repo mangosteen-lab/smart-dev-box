@@ -4,6 +4,8 @@ import Script from 'next/script';
 import './globals.css';
 import { ThemeProvider } from '@/components/layout/ThemeProvider';
 import { Navbar } from '@/components/layout/Navbar';
+import { OG_IMAGES, SITE_URL } from '@/lib/seo/site';
+import { TOOL_COUNT } from '@/lib/seo/stats';
 
 const geistMono = localFont({
   src: './fonts/GeistMonoVF.woff',
@@ -13,7 +15,10 @@ const geistMono = localFont({
   preload: true,
 });
 
-const BASE_URL = 'https://smartdevbox.com';
+const BASE_URL = SITE_URL;
+const DEFAULT_TITLE = 'SmartDevBox – Free Online Developer Tools | JSON, JWT, Base64 & More';
+const DEFAULT_DESCRIPTION =
+  `Paste anything: SmartDevBox detects the format and decodes, formats or converts it in your browser. ${TOOL_COUNT} free tools for JSON, JWT, Base64, LZ-String and more. No sign-up.`;
 
 export const viewport: Viewport = {
   themeColor: [
@@ -26,11 +31,10 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: 'SmartDevBox — Paste anything. We figure out the rest.',
+    default: DEFAULT_TITLE,
     template: '%s | SmartDevBox',
   },
-  description:
-    'SmartDevBox is a free, AI-powered developer toolbox. Paste Base64, JSON, JWT tokens, XML, SQL, URLs, Unix timestamps, X.509 certificates, cron expressions, hex strings, color codes and 80+ other formats — auto-detected and processed instantly in the browser. No sign-up required.',
+  description: DEFAULT_DESCRIPTION,
   keywords: [
     'developer tools',
     'dev toolbox',
@@ -88,24 +92,15 @@ export const metadata: Metadata = {
     type: 'website',
     url: BASE_URL,
     siteName: 'SmartDevBox',
-    title: 'SmartDevBox — Paste anything. We figure out the rest.',
-    description:
-      'Free AI-powered developer toolbox. Auto-detects and processes Base64, JSON, JWT, XML, SQL, timestamps, URLs and 80+ formats instantly.',
-    images: [
-      {
-        url: '/opengraph-image',
-        width: 1200,
-        height: 630,
-        alt: 'SmartDevBox — Developer Toolbox',
-      },
-    ],
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: OG_IMAGES,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'SmartDevBox — Paste anything. We figure out the rest.',
-    description:
-      'Free AI-powered developer toolbox. Auto-detects and processes Base64, JSON, JWT, XML, SQL, timestamps, URLs and 80+ formats instantly.',
-    images: ['/opengraph-image'],
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: OG_IMAGES.map((i) => i.url),
   },
 };
 
@@ -127,7 +122,7 @@ export default function RootLayout({
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
-        gtag('config', 'G-6Q9YWVQLYN');
+        gtag('config', 'G-6Q9YWVQLYN', { allow_google_signals: false, allow_ad_personalization_signals: false });
       `}</Script>
       <body className="flex flex-col" style={{ minHeight: '100vh' }}>
         {/* Set data-theme before first paint to avoid flash */}
@@ -137,7 +132,7 @@ export default function RootLayout({
           }}
         />
         <ThemeProvider>
-          <Navbar />
+          <Navbar toolCount={TOOL_COUNT} />
           <main className="flex-1 flex overflow-hidden">{children}</main>
         </ThemeProvider>
       </body>

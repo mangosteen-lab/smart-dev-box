@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { RelatedArticles } from '@/components/features/RelatedArticles';
+import { TOOL_COUNT } from '@/lib/seo/stats';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
-  title: 'Plugin System — Extend SmartDevBox with Custom Tools | SmartDevBox',
+  title: 'Plugin System — Add Custom Tools and Detectors',
   description:
     'SmartDevBox has a rich plugin system that lets you add custom tools, transformers, and detectors without forking the codebase. Ship your own tools alongside the 97+ built-in ones.',
   keywords: [
@@ -16,18 +18,19 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/features/plugins' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article',
     siteName: 'SmartDevBox',
     title: 'Plugin System | SmartDevBox',
     description:
-      'Add your own tools to SmartDevBox with the built-in plugin system. Write a detector and a transformer, register it, and it appears alongside all 97+ built-in tools.',
+      `Add your own tools to SmartDevBox with the built-in plugin system. Write a detector and a transformer, register it, and it appears alongside all ${TOOL_COUNT} built-in tools.`,
     url: 'https://smartdevbox.com/features/plugins',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Plugin System — Add Custom Tools to SmartDevBox',
     description:
-      'Register your own detectors and transformers alongside the 97+ built-in tools. No fork required — just write a plugin and load it.',
+      `Register your own detectors and transformers alongside the ${TOOL_COUNT} built-in tools. No fork required — just write a plugin and load it.`,
   },
 };
 
@@ -95,7 +98,7 @@ export default function PluginsPage() {
           </div>
           <h1 className="feat-h1">Plugin System</h1>
           <p className="feat-lead">
-            97+ tools built in. Unlimited tools with plugins. Add your own
+            {TOOL_COUNT} tools built in. Unlimited tools with plugins. Add your own
             transformers, detectors, and generators — they appear and behave exactly
             like built-in tools.
           </p>
@@ -202,7 +205,7 @@ export default function PluginsPage() {
           <p>
             Plugins also integrate with SmartDevBox&apos;s auto-detection system. A plugin
             that provides a <code>detector</code> function participates in the same confidence
-            scoring used by all 98+ built-in tools — so your custom tool can fire automatically
+            scoring used by all {TOOL_COUNT} built-in tools — so your custom tool can fire automatically
             on paste, just like the built-ins.
           </p>
 

@@ -17,6 +17,8 @@ import {
   type StringLanguage,
 } from '@/lib/jsonish';
 import { LOSSY_DIALECTS } from '@/lib/jsonish/dialects';
+import { track } from '@/lib/analytics';
+import type { ToolExample } from '@/lib/tools/seo-data';
 
 /** Above this size conversion waits for the Convert button or Ctrl/Cmd+Enter. */
 const AUTO_RUN_LIMIT = 512 * 1024;
@@ -76,6 +78,17 @@ function useRunner<T>(input: string, deps: unknown[], compute: () => T): [T | nu
   return [result, run, manual];
 }
 
+/** Reports each conversion outcome (never its content) once results settle. */
+function useOutcomeTracking(toolId: 'fix-json' | 'json-to-code', standalone: boolean, result: { ok: boolean } | null) {
+  useEffect(() => {
+    if (!result) return;
+    const params = { tool_id: toolId, tool_category: 'conversion', operation: 'convert', surface: standalone ? 'tool_page' : 'panel' } as const;
+    track('tool_run', params);
+    if (result.ok) track('tool_success', params);
+    else track('tool_error', { ...params, error_category: 'invalid_input' });
+  }, [toolId, standalone, result]);
+}
+
 // ── Fix JSON ────────────────────────────────────────────────────────────────
 
 export function FixJsonPanel({ preset, standalone = false, initialInput = '' }: PanelProps<FixJsonPreset>) {
@@ -101,6 +114,7 @@ export function FixJsonPanel({ preset, standalone = false, initialInput = '' }: 
     [dialect, inferTypes, wrapperMode, nonFinite, unwrap, indent],
     () => convert(input, options),
   );
+  useOutcomeTracking('fix-json', standalone, result);
 
   const effectiveDialect = result?.ok ? result.dialect : dialect === 'auto' ? undefined : dialect;
   const lossy = !effectiveDialect || LOSSY_DIALECTS.has(effectiveDialect);
@@ -109,6 +123,8 @@ export function FixJsonPanel({ preset, standalone = false, initialInput = '' }: 
   return (
     <JsonishLayout
       testId="fix-json-panel"
+      toolId="fix-json"
+      surface={standalone ? 'tool_page' : 'panel'}
       input={input}
       setInput={setInput}
       textareaRef={textareaRef}
@@ -187,12 +203,15 @@ export function JsonToCodePanel({ preset, standalone = false, initialInput = '' 
     [target, stringLanguage, quote, indent],
     () => jsonToCode(input, { target, stringLanguage, quote, indent: indentValue(indent) }),
   );
+  useOutcomeTracking('json-to-code', standalone, result);
   const quoteApplies = target === 'python' || target === 'javascript' || (target === 'string' && (stringLanguage === 'python' || stringLanguage === 'javascript'));
   const ext: Record<string, string> = { python: 'py', javascript: 'js', php: 'php', ruby: 'rb', java: 'java', csharp: 'cs', go: 'go', json: 'json' };
 
   return (
     <JsonishLayout
       testId="json-to-code-panel"
+      toolId="json-to-code"
+      surface={standalone ? 'tool_page' : 'panel'}
       input={input}
       setInput={setInput}
       textareaRef={textareaRef}
@@ -255,6 +274,8 @@ function Field({ label, title, children }: { label: string; title?: string; chil
 
 interface LayoutProps {
   testId: string;
+  toolId: 'fix-json' | 'json-to-code';
+  surface: 'tool_page' | 'panel';
   input: string;
   setInput: (v: string) => void;
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
@@ -287,9 +308,11 @@ function JsonishLayout(props: LayoutProps) {
     }
     setCopied(true);
     setTimeout(() => setCopied(false), 1400);
+    track('copy_result', { tool_id: props.toolId, tool_category: 'conversion', surface: props.surface });
   };
 
   const download = () => {
+    track('download_result', { tool_id: props.toolId, tool_category: 'conversion', surface: props.surface });
     const url = URL.createObjectURL(new Blob([output], { type: 'text/plain' }));
     const a = document.createElement('a');
     a.href = url;
@@ -385,20 +408,39 @@ export function JsonishArticlePanel({
   toolId,
   preset,
   initialInput,
+  examples = [],
 }: {
   toolId: 'fix-json' | 'json-to-code';
   preset?: FixJsonPreset & JsonToCodePreset;
   initialInput?: string;
+  examples?: ToolExample[];
 }) {
+  // Loading an example remounts the panel with that input, keeping the panel's own state model.
+  const [loaded, setLoaded] = useState<{ input?: string; n: number }>({ input: initialInput, n: 0 });
+  const load = (i: number) => {
+    setLoaded((prev) => ({ input: examples[i].input, n: prev.n + 1 }));
+    track('example_loaded', { tool_id: toolId, tool_category: 'conversion', surface: 'tool_page', example_index: i });
+  };
   return (
     <section className="article-jsonish" aria-label={toolId === 'fix-json' ? 'Fix JSON' : 'JSON to Code Literal'}>
+      {examples.length > 0 && (
+        <div className="article-tool-examples" role="group" aria-label="Load an example">
+          <span className="article-tool-examples-label">Try an example:</span>
+          {examples.map((ex, i) => (
+            <button key={ex.label} type="button" className="article-tool-example" data-testid="article-tool-example" onClick={() => load(i)}>
+              {ex.label}
+            </button>
+          ))}
+        </div>
+      )}
       {toolId === 'fix-json' ? (
-        <FixJsonPanel standalone preset={{ dialect: preset?.dialect }} initialInput={initialInput} />
+        <FixJsonPanel key={loaded.n} standalone preset={{ dialect: preset?.dialect }} initialInput={loaded.input} />
       ) : (
         <JsonToCodePanel
+          key={loaded.n}
           standalone
           preset={{ target: preset?.target, stringLanguage: preset?.stringLanguage }}
-          initialInput={initialInput}
+          initialInput={loaded.input}
         />
       )}
     </section>

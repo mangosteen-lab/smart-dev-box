@@ -2,6 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ENGINEERING_RECIPES, RECIPE_SLUG_MAP } from '@/lib/recipes';
+import { buildPageMetadata } from '@/lib/seo/metadata';
+import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { recipePath } from '@/lib/seo/routes';
+
+// Only published recipe slugs exist; anything else is a real 404.
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return ENGINEERING_RECIPES.map((recipe) => ({ slug: recipe.slug }));
@@ -16,25 +23,12 @@ export async function generateMetadata({
   const recipe = RECIPE_SLUG_MAP.get(slug);
   if (!recipe) return {};
 
-  const url = `https://smartdevbox.com/recipes/${recipe.slug}`;
-  return {
-    title: `${recipe.title} | SmartDevBox`,
+  return buildPageMetadata({
+    title: recipe.title,
     description: recipe.metaDescription,
-    keywords: [...recipe.keywords, 'smartdevbox', 'developer workflow', 'browser developer tools'],
-    alternates: { canonical: url },
-    openGraph: {
-      type: 'article',
-      siteName: 'SmartDevBox',
-      title: `${recipe.title} | SmartDevBox`,
-      description: recipe.metaDescription,
-      url,
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${recipe.title} | SmartDevBox`,
-      description: recipe.metaDescription,
-    },
-  };
+    path: recipePath(recipe.slug),
+    keywords: [...recipe.keywords, 'developer workflow', 'browser developer tools'],
+  });
 }
 
 function anchorId(label: string) {
@@ -47,16 +41,6 @@ function anchorId(label: string) {
 function buildJsonLd(recipe: (typeof ENGINEERING_RECIPES)[number]) {
   const BASE = 'https://smartdevbox.com';
   const url = `${BASE}/recipes/${recipe.slug}`;
-
-  const breadcrumb = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'SmartDevBox', item: BASE },
-      { '@type': 'ListItem', position: 2, name: 'Engineering Recipes', item: `${BASE}/recipes` },
-      { '@type': 'ListItem', position: 3, name: recipe.title, item: url },
-    ],
-  };
 
   const howTo = {
     '@context': 'https://schema.org',
@@ -83,7 +67,7 @@ function buildJsonLd(recipe: (typeof ENGINEERING_RECIPES)[number]) {
     })),
   };
 
-  return { breadcrumb, howTo, faqPage };
+  return { howTo, faqPage };
 }
 
 export default async function RecipePage({
@@ -95,27 +79,17 @@ export default async function RecipePage({
   const recipe = RECIPE_SLUG_MAP.get(slug);
   if (!recipe) notFound();
 
-  const { breadcrumb, howTo, faqPage } = buildJsonLd(recipe);
+  const { howTo, faqPage } = buildJsonLd(recipe);
   const relatedRecipes = recipe.relatedRecipeSlugs
     .map((relatedSlug) => RECIPE_SLUG_MAP.get(relatedSlug))
     .filter(Boolean) as typeof ENGINEERING_RECIPES;
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howTo) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqPage) }}
-      />
+      <JsonLd data={[howTo, faqPage]} />
 
       <article className="feat-article">
+        <Breadcrumbs items={[{ name: 'Engineering Recipes', path: '/recipes' }, { name: recipe.shortTitle, path: recipePath(recipe.slug) }]} />
         <div className="feat-hero">
           <div className="feat-eyebrow"><span className="feat-eyebrow-dot" />{recipe.category}</div>
           <h1 className="feat-h1">{recipe.title}</h1>

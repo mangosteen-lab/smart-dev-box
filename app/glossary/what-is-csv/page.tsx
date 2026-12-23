@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'What Is CSV? Format, Rules, Common Pitfalls & Converters',
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/glossary/what-is-csv' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article', siteName: 'SmartDevBox',
     title: 'What Is CSV? Format, Rules, Common Pitfalls & Converters',
     description: 'CSV is a plain-text tabular format. Learn quoting rules, common pitfalls, and convert CSV to JSON for free.',
@@ -48,8 +50,7 @@ const breadcrumbJsonLd = {
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'SmartDevBox', item: 'https://smartdevbox.com' },
-    { '@type': 'ListItem', position: 2, name: 'Glossary', item: 'https://smartdevbox.com/glossary/what-is-csv' },
-    { '@type': 'ListItem', position: 3, name: 'What Is CSV?', item: 'https://smartdevbox.com/glossary/what-is-csv' },
+    { '@type': 'ListItem', position: 2, name: 'What Is CSV?', item: 'https://smartdevbox.com/glossary/what-is-csv' },
   ],
 };
 

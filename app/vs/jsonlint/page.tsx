@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { ComparisonPage } from '@/components/features/ComparisonPage';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'SmartDevBox vs JSONLint — JSON Validator Comparison',
   description: 'Compare SmartDevBox and JSONLint for JSON validation, formatting, conversion, privacy, and broader developer workflows.',
-  alternates: { canonical: 'https://smartdevbox.com/vs/jsonlint' },
-};
+  path: '/vs/jsonlint',
+  absoluteTitle: true,
+});
 
 export default function VsJsonLintPage() {
   return (

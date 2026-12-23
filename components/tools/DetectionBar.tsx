@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useDevboxStore } from '@/store/devbox';
-import { executeTool, getAllTools } from '@/lib/tools';
+import { getAllTools } from '@/lib/tools';
+import { runToolTracked } from '@/lib/tools/run-tracked';
 
 // Color map for format-specific chip styling
 const FORMAT_COLORS: Record<string, { color: string; border: string; bg: string }> = {
@@ -29,7 +30,7 @@ export function DetectionBar() {
 
   const runTool = async (toolId: string) => {
     setActiveToolId(toolId);
-    const result = await executeTool(toolId, input);
+    const result = await runToolTracked(toolId, input, 'detection_bar');
     const toolName = getAllTools().find((t) => t.id === toolId)?.name ?? toolId;
     addOutput({ toolId, toolName, result, timestamp: Date.now() });
   };

@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { ComparisonPage } from '@/components/features/ComparisonPage';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'CyberChef Alternative for Everyday Developer Tasks',
   description: 'Looking for a simpler CyberChef alternative? Compare SmartDevBox for instant single-step developer tasks with CyberChef for complex recipes.',
-  alternates: { canonical: 'https://smartdevbox.com/alternatives/cyberchef' },
-};
+  path: '/alternatives/cyberchef',
+});
 
 export default function CyberChefAlternativePage() {
   return (

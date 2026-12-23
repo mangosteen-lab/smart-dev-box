@@ -155,20 +155,25 @@ registerTool({
         return { output: '', error: 'No regex pattern provided. Use the pattern option.' };
       }
       const regex = new RegExp(pattern, flags.includes('g') ? flags : flags + 'g');
-      const matches: Array<{ match: string; index: number; groups?: Record<string, string> }> = [];
+      const MAX_MATCHES = 10_000;
+      const matches: Array<{ match: string; index: number; captures: Array<string | undefined>; groups?: Record<string, string> }> = [];
       let m: RegExpExecArray | null;
       while ((m = regex.exec(input)) !== null) {
-        matches.push({ match: m[0], index: m.index, groups: m.groups });
-        if (!flags.includes('g')) break;
+        matches.push({ match: m[0], index: m.index, captures: m.slice(1), groups: m.groups });
+        if (!flags.includes('g') || matches.length >= MAX_MATCHES) break;
+        // An empty match (e.g. /a*/ or /\b/) does not advance lastIndex; step past it or the loop never ends.
+        if (m[0] === '') regex.lastIndex++;
       }
       if (matches.length === 0) {
         return { output: 'No matches found.', outputLanguage: 'text' };
       }
       const lines = matches.map(
         (m, i) => `Match ${i + 1}: "${m.match}" at index ${m.index}` +
-          (m.groups ? `\n  Groups: ${JSON.stringify(m.groups)}` : '')
+          (m.groups ? `\n  Groups: ${JSON.stringify(m.groups)}` :
+            m.captures.length ? `\n  Captures: ${m.captures.map((c, j) => `$${j + 1}=${c === undefined ? 'undefined' : JSON.stringify(c)}`).join(', ')}` : '')
       );
-      return { output: `${matches.length} match(es):\n\n${lines.join('\n')}`, outputLanguage: 'text' };
+      const capped = matches.length >= MAX_MATCHES ? ` (stopped at ${MAX_MATCHES})` : '';
+      return { output: `${matches.length} match(es)${capped}:\n\n${lines.join('\n')}`, outputLanguage: 'text' };
     } catch (err) {
       return { output: '', error: err instanceof Error ? err.message : 'Regex error' };
     }

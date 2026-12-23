@@ -20,6 +20,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'gzip-decompress',
     slug: 'gzip-decompress',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-23',
     heading: 'Gzip Decompress Online — Decode Base64 Gzip, Zlib & Deflate',
     primaryKeyword: 'gzip decompress online',
     metaDescription:
@@ -48,6 +50,35 @@ const PAGES: ToolSeoData[] = [
     relatedToolIds: ['gzip-compress', 'zlib-compress', 'brotli-decompress', 'lz4-decompress', 'base64-decode', 'lz-string-decompress'],
     keywords: ['gzip decompress online', 'base64 gzip decode', 'decompress gzip string', 'h4si decode', 'zlib decompress online', 'inflate online', 'gunzip online', 'deflate decode'],
     exampleInput: 'H4sIAAAAAAAAA6tWKi1OLVKyUkpMSVTSUSrKz0ktVrKKVkpMyc3MU9JRSk3JLMkvUoqtBQBriPnDKQAAAA==',
+    examples: [
+      { label: 'Gzip (H4sI…)', input: 'H4sIAAAAAAAAA6tWKi1OLVKyUkpMSVTSUSrKz0ktVrKKVkpMyc3MU9JRSk3JLMkvUoqtBQBriPnDKQAAAA==' },
+      { label: 'Zlib (eJ…)', input: 'eJyrViotTi1SslJKTElU0lEqys9JLVayilZKTMnNzFPSUcovKFaK1VFKTC7JLEtVsiopKk2tBQC4AxEc' },
+      { label: 'Hex dump', input: '1f 8b 08 00 00 00 00 00 00 03 cb 49 2d 4b cd b1 75 0d 0a f2 0f 52 c8 2d 4e b7 55 4a 49 52 28 c9 cc 4d cd 2f 2d 51 52 48 29 2d 4a 2c c9 cc cf 8b cf 2d b6 35 35 30 30 00 00 a7 93 7d 05 2d 00 00 00' },
+    ],
+    supportedFormats: [
+      'Base64 (standard or URL-safe, padding optional) and hex — spaces, colons, 0x and \\x prefixes are ignored.',
+      'gzip (1F 8B, Base64 H4sI…), zlib (78 01 / 78 9C / 78 DA, Base64 eA… / eJ… / eN…), raw deflate, and Brotli as a fallback.',
+      'Text results are shown as text, JSON and XML are highlighted, anything else becomes a hex dump with an ASCII column.',
+    ],
+    limitations: [
+      'Raw binary files cannot be pasted; Base64-encode them first (base64 file.gz on macOS and Linux).',
+      'Archives are not unpacked: a .tar.gz decompresses to the tar bytes, shown as a hex dump.',
+      'Brotli has no magic bytes, so it is only tried when gzip, zlib and deflate all fail.',
+    ],
+    troubleshooting: [
+      {
+        problem: '“Invalid Base64 character”',
+        fix: 'Something other than Base64 or hex was pasted — often surrounding quotes, a JSON key, or a ... cut-off marker. Paste only the encoded value. URL-safe Base64 (- and _) is fine.',
+      },
+      {
+        problem: 'Decompression fails on a value from an HTTP response',
+        fix: 'If you copied the body from browser dev tools it is usually already decompressed — the browser undoes Content-Encoding: gzip before showing it. Paste it into the JSON Formatter instead.',
+      },
+      {
+        problem: 'The result is still Base64 or H4sI…',
+        fix: 'The data was encoded twice, which happens when a gzip payload is stored inside JSON and that JSON is compressed again. Paste the output back in and decompress once more.',
+      },
+    ],
     bodySections: [
       {
         heading: 'How the format is detected',
@@ -67,6 +98,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'gzip-decompress',
     slug: 'zlib-decompress',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Zlib Decompress Online — Inflate eJ… Base64 Strings',
     primaryKeyword: 'zlib decompress online',
     metaDescription:
@@ -94,6 +127,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'gzip-compress',
     slug: 'gzip-compress',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Gzip Compress Online — Text to Base64 Gzip',
     primaryKeyword: 'gzip compress online',
     metaDescription: 'Compress text with gzip and get the result as Base64 (H4sI…). Free, no sign-up, 100% in your browser.',
@@ -115,6 +150,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'zlib-compress',
     slug: 'zlib-compress',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Zlib Compress Online — Text to Base64 Zlib',
     primaryKeyword: 'zlib compress online',
     metaDescription: 'Compress text with zlib (deflate with a zlib header) and get Base64 output, compatible with zlib.decompress and gzuncompress. Runs in your browser.',
@@ -129,6 +166,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'deflate-compress',
     slug: 'deflate-compress',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Raw Deflate Compress Online — Text to Base64 Deflate',
     primaryKeyword: 'deflate compress online',
     metaDescription: 'Compress text with raw DEFLATE (no header) and encode it as Base64, the format used by SAML redirects, draw.io and PHP gzdeflate. In-browser.',
@@ -143,6 +182,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'brotli-decompress',
     slug: 'brotli-decompress',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Brotli Decompress Online — Decode Base64 or Hex Brotli',
     primaryKeyword: 'brotli decompress online',
     metaDescription:
@@ -170,6 +211,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'lz4-decompress',
     slug: 'lz4-decompress',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'LZ4 Decompress Online — Decode LZ4 Frames and Blocks',
     primaryKeyword: 'lz4 decompress online',
     metaDescription:
@@ -190,6 +233,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'snappy-decompress',
     slug: 'snappy-decompress',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Snappy Decompress Online — Decode Raw and Framed Snappy',
     primaryKeyword: 'snappy decompress online',
     metaDescription: 'Decompress Snappy data (raw blocks or the framed sNaPpY stream format) from Base64 or hex. Runs in your browser.',
@@ -206,6 +251,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'plantuml-decode',
     slug: 'plantuml-decoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-23',
     heading: 'PlantUML Decoder — Get Diagram Source from a PlantUML URL',
     primaryKeyword: 'plantuml decoder',
     metaDescription:
@@ -228,10 +275,35 @@ const PAGES: ToolSeoData[] = [
     relatedToolIds: ['plantuml-encode', 'kroki-decode', 'mermaid-live-decode', 'drawio-decode'],
     keywords: ['plantuml decoder', 'plantuml url decode', 'decode plantuml', 'plantuml decompress', 'plantuml link to source', 'plantuml encoded string'],
     exampleInput: 'https://www.plantuml.com/plantuml/svg/SoWkIImgAStDuNBCoKnELT2rKt3AJx9Io4ZDoSddSaZDIm7A0G00',
+    examples: [
+      { label: 'Server URL', input: 'https://www.plantuml.com/plantuml/svg/SoWkIImgAStDuNBCoKnELT2rKt3AJx9Io4ZDoSddSaZDIm7A0G00' },
+      { label: 'Encoded string only', input: 'SoWkIImgAStDuNBCoKnELT2rKt3AJx9IS7SDKT3FBqf9BIhcSifFKj3LjLC0gx1IC38mKF3tvd98pKifpSq10000' },
+      { label: '~1 link', input: 'https://www.plantuml.com/plantuml/png/~1SoWkIImgAStDuNBCoKnELT2rKt3AJx9IS7SDKT3FBqf9BIhcSifFKj3LjLC0gx1IC38mKF3tvd98pKifpSq10000' },
+    ],
+    supportedFormats: [
+      'Links to any PlantUML server — plantuml.com or self-hosted — in svg, png, txt or uml form.',
+      'The bare encoded string, with or without the ~1 prefix; ~h hex-encoded links.',
+    ],
+    limitations: [
+      'Only the diagram source in the link is recovered. !include files and images referenced by the diagram are not part of the link.',
+      'Links that point to a stored diagram by ID rather than carrying the encoded source cannot be decoded.',
+    ],
+    troubleshooting: [
+      {
+        problem: '“Not a valid PlantUML encoding: Not valid zlib data”',
+        fix: 'The encoded part is incomplete or was changed. Copy the full link from the image’s address, not the visible link text, which wikis often shorten with an ellipsis.',
+      },
+      {
+        problem: 'The link works in the browser but not here',
+        fix: 'Some wikis wrap the image in a proxy URL. Look for the plantuml path segment (…/svg/<encoded>) and paste from there.',
+      },
+    ],
   },
   {
     id: 'plantuml-encode',
     slug: 'plantuml-encoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'PlantUML Encoder — Create PlantUML Image URLs',
     primaryKeyword: 'plantuml encoder',
     metaDescription: 'Encode PlantUML source into the compressed string used in plantuml.com SVG and PNG URLs. Free and in-browser.',
@@ -245,6 +317,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'kroki-decode',
     slug: 'kroki-decoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Kroki Decoder — Decode Kroki Diagram URLs',
     primaryKeyword: 'kroki decode',
     metaDescription: 'Decode a kroki.io diagram URL (deflate + Base64url) back into Graphviz, Mermaid, PlantUML or other diagram source. In your browser.',
@@ -258,6 +332,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'kroki-encode',
     slug: 'kroki-encoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Kroki Encoder — Create Kroki Diagram URLs',
     primaryKeyword: 'kroki encode',
     metaDescription: 'Encode diagram source for Kroki GET URLs (zlib + Base64url). Detects Graphviz, Mermaid and PlantUML. Runs in your browser.',
@@ -271,6 +347,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'mermaid-live-decode',
     slug: 'mermaid-live-decoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Mermaid Live Link Decoder — Extract Code from mermaid.live URLs',
     primaryKeyword: 'mermaid live decode',
     metaDescription: 'Extract Mermaid diagram code from a mermaid.live "#pako:" or "#base64:" link. Free, private, runs in your browser.',
@@ -287,6 +365,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'mermaid-live-encode',
     slug: 'mermaid-live-encoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Mermaid Live Link Generator — Share Mermaid Diagrams',
     primaryKeyword: 'mermaid live link generator',
     metaDescription: 'Turn Mermaid diagram code into a mermaid.live editor link you can share. Free and in-browser.',
@@ -300,6 +380,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'drawio-decode',
     slug: 'drawio-decoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-23',
     heading: 'draw.io Decoder — Decompress diagrams.net XML',
     primaryKeyword: 'drawio decode',
     metaDescription: 'Decompress the compressed <diagram> content of draw.io / diagrams.net files into readable mxGraphModel XML. In your browser.',
@@ -314,10 +396,36 @@ const PAGES: ToolSeoData[] = [
     keywords: ['drawio decode', 'draw.io decompress', 'diagrams.net xml decode', 'mxfile decompress', 'drawio compressed xml'],
     exampleInput:
       '<mxfile><diagram id="x" name="Page-1">UzV2zq1wL0osyPDNT0nNUTV2VTV2LsrPL4GwciucU3NyVI0MMlNUjV1UjYwMgFjVyA0iC2QglAI5aCYBAA==</diagram></mxfile>',
+    examples: [
+      { label: 'Compressed .drawio', input: '<mxfile><diagram id="x" name="Page-1">UzV2zq1wL0osyPDNT0nNUTV2VTV2LsrPL4GwciucU3NyVI0MMlNUjV1UjYwMgFjVyA0iC2QglAI5aCYBAA==</diagram></mxfile>' },
+      { label: 'Two boxes and an edge', input: '<mxfile><diagram id="page-1" name="Page-1">xZLBCsIwDIafJveaDu+yueFB8BWqDd2gs9Jlur29sBZnmQMPgrfmD//ffG1A5u1QeXWrj06TBbkHmXvnOJzaISdrAUWjQRaAKAARsFzpbqauuClPV/7GgMFwV7anoOxOh6iRZxpWcycphlbkWmI/AopoyMK1YkzLR6O5jv44maipMXUM3UZNdaE2r+CZAbCMGJ+R5AKpUKzOqqMfcP0TLAsRpA0l03eu9xdK/pOVN8TJeywY366d922aIVnHJw==</diagram></mxfile>' },
+      { label: 'Encoded text only', input: 'xZLBCsIwDIafJveaDu+yueFB8BWqDd2gs9Jlur29sBZnmQMPgrfmD//ffG1A5u1QeXWrj06TBbkHmXvnOJzaISdrAUWjQRaAKAARsFzpbqauuClPV/7GgMFwV7anoOxOh6iRZxpWcycphlbkWmI/AopoyMK1YkzLR6O5jv44maipMXUM3UZNdaE2r+CZAbCMGJ+R5AKpUKzOqqMfcP0TLAsRpA0l03eu9xdK/pOVN8TJeywY366d922aIVnHJw==' },
+    ],
+    supportedFormats: [
+      'A whole .drawio / .xml file with one or more compressed <diagram> pages — every page is decompressed in place.',
+      'Just the Base64 text from inside <diagram>…</diagram>.',
+      'Uncompressed files are returned unchanged.',
+    ],
+    limitations: [
+      'Diagrams embedded in exported images must be extracted first: SVG exports keep the file in the content attribute, PNG exports in an image metadata chunk.',
+      'The result is XML, not a picture — open it in draw.io to see the diagram.',
+    ],
+    troubleshooting: [
+      {
+        problem: 'The output is identical to the input',
+        fix: 'The file was not compressed — recent draw.io versions save plain XML by default, so you can read it directly. To compress it, use the draw.io Encoder.',
+      },
+      {
+        problem: 'Decoding fails on text copied from an SVG',
+        fix: 'In SVG exports the content attribute is HTML-escaped (&lt;mxfile&gt;). Run it through the HTML Decoder first, then paste the result here.',
+      },
+    ],
   },
   {
     id: 'drawio-encode',
     slug: 'drawio-encoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'draw.io Encoder — Compress mxGraphModel XML',
     primaryKeyword: 'drawio encode',
     metaDescription: 'Compress mxGraphModel XML into the encoded format draw.io stores inside <diagram>. In-browser.',
@@ -333,6 +441,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'saml-decode',
     slug: 'saml-decoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'SAML Decoder — Decode SAMLRequest and SAMLResponse Online',
     primaryKeyword: 'saml decoder',
     metaDescription:
@@ -357,6 +467,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'saml-encode',
     slug: 'saml-encoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'SAML Encoder — Encode SAML XML for Redirect and POST Bindings',
     primaryKeyword: 'saml encoder',
     metaDescription: 'Encode SAML XML as a SAMLRequest for the HTTP-Redirect binding (deflate + Base64 + URL-encode) and for the POST binding. In-browser.',
@@ -372,6 +484,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'php-unserialize',
     slug: 'php-unserialize',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'PHP Unserialize Online — Convert serialize() Output to JSON',
     primaryKeyword: 'php unserialize online',
     metaDescription:
@@ -395,6 +509,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'php-serialize',
     slug: 'php-serialize',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'PHP Serialize Online — Convert JSON to PHP serialize() Format',
     primaryKeyword: 'php serialize online',
     metaDescription: 'Convert JSON into PHP serialize() format with correct UTF-8 byte lengths. An object with "__class" becomes a PHP object. In-browser.',
@@ -408,6 +524,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'java-serialized-decode',
     slug: 'java-serialized-object-viewer',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Java Serialized Object Viewer — Decode rO0AB / ACED0005 Data',
     primaryKeyword: 'java deserialization online',
     metaDescription:
@@ -432,6 +550,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'pickle-disassemble',
     slug: 'python-pickle-viewer',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Python Pickle Viewer — Disassemble Pickles Safely Online',
     primaryKeyword: 'python pickle viewer',
     metaDescription:
@@ -457,6 +577,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'otp-migration-decode',
     slug: 'google-authenticator-export-decoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Google Authenticator Export Decoder — Extract 2FA Secrets',
     primaryKeyword: 'google authenticator export decoder',
     metaDescription:
@@ -479,6 +601,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'otp-migration-encode',
     slug: 'google-authenticator-import-generator',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Google Authenticator Import Link Generator',
     primaryKeyword: 'google authenticator import',
     metaDescription: 'Bundle otpauth:// URIs into an otpauth-migration:// link that Google Authenticator can import. In-browser.',
@@ -492,6 +616,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'session-cookie-decode',
     slug: 'session-cookie-decoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Session Cookie Decoder — Decode Flask, Django and Rails Cookies',
     primaryKeyword: 'flask session cookie decoder',
     metaDescription:
@@ -516,6 +642,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'viewstate-decode',
     slug: 'viewstate-decoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'ASP.NET ViewState Decoder — Decode __VIEWSTATE Online',
     primaryKeyword: 'viewstate decoder',
     metaDescription:
@@ -541,6 +669,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'msgpack-decode',
     slug: 'messagepack-to-json',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'MessagePack to JSON — Decode msgpack Online',
     primaryKeyword: 'messagepack to json',
     metaDescription:
@@ -556,6 +686,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'msgpack-encode',
     slug: 'json-to-messagepack',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'JSON to MessagePack — Encode msgpack Online',
     primaryKeyword: 'json to messagepack',
     metaDescription: 'Encode JSON as MessagePack and get Base64 and hex output. Large integers keep full precision. In-browser.',
@@ -569,6 +701,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'cbor-decode',
     slug: 'cbor-to-json',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'CBOR to JSON — Decode CBOR Online',
     primaryKeyword: 'cbor decoder',
     metaDescription:
@@ -584,6 +718,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'cbor-encode',
     slug: 'json-to-cbor',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'JSON to CBOR — Encode CBOR Online',
     primaryKeyword: 'json to cbor',
     metaDescription: 'Encode JSON as CBOR (RFC 8949) with Base64 and hex output. Integers beyond 64 bits become bignums. In-browser.',
@@ -597,6 +733,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'bson-decode',
     slug: 'bson-to-json',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'BSON to JSON — Decode MongoDB BSON Online',
     primaryKeyword: 'bson to json',
     metaDescription:
@@ -611,6 +749,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'bson-encode',
     slug: 'json-to-bson',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'JSON to BSON — Encode BSON Online',
     primaryKeyword: 'json to bson',
     metaDescription: 'Encode JSON (with $oid, $numberLong, $date support) as BSON and get Base64 and hex. In-browser.',
@@ -624,6 +764,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'protobuf-decode',
     slug: 'protobuf-decoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Protobuf Decoder — Decode Protocol Buffers Without a .proto',
     primaryKeyword: 'protobuf decoder',
     metaDescription:
@@ -650,6 +792,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'base58-decode',
     slug: 'base58-decode',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Base58 Decode Online — Bitcoin Alphabet',
     primaryKeyword: 'base58 decode',
     metaDescription: 'Decode Base58 (Bitcoin alphabet, as used by Bitcoin, IPFS and Solana) back to text or hex. Free, in-browser.',
@@ -663,6 +807,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'base58-encode',
     slug: 'base58-encode',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Base58 Encode Online — Bitcoin Alphabet',
     primaryKeyword: 'base58 encode',
     metaDescription: 'Encode text as Base58 using the Bitcoin alphabet. Free, in-browser.',
@@ -676,6 +822,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'base45-decode',
     slug: 'base45-decode',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Base45 Decode Online — RFC 9285 and HC1: Strings',
     primaryKeyword: 'base45 decode',
     metaDescription: 'Decode Base45 (RFC 9285), the encoding used in QR codes such as EU Digital COVID Certificates (HC1:). Free, in-browser.',
@@ -689,6 +837,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'base45-encode',
     slug: 'base45-encode',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Base45 Encode Online — RFC 9285',
     primaryKeyword: 'base45 encode',
     metaDescription: 'Encode text as Base45 (RFC 9285) for QR codes. Free, in-browser.',
@@ -702,6 +852,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'ascii85-decode',
     slug: 'ascii85-decode',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Ascii85 Decode Online — Base85 <~ ~> Decoder',
     primaryKeyword: 'ascii85 decode',
     metaDescription: 'Decode Ascii85 / Base85 (Adobe <~ ~> format, z shortcut) back to text. Used in PDF and PostScript. Free, in-browser.',
@@ -715,6 +867,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'ascii85-encode',
     slug: 'ascii85-encode',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Ascii85 Encode Online — Base85 Encoder',
     primaryKeyword: 'ascii85 encode',
     metaDescription: 'Encode text as Ascii85 (Adobe <~ ~> format). Free, in-browser.',
@@ -728,6 +882,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'z85-decode',
     slug: 'z85-decode',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Z85 Decode Online — ZeroMQ Base85',
     primaryKeyword: 'z85 decode',
     metaDescription: 'Decode Z85 (ZeroMQ Base85, used for CURVE keys) to bytes. Free, in-browser.',
@@ -741,6 +897,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'z85-encode',
     slug: 'z85-encode',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Z85 Encode Online — ZeroMQ Base85',
     primaryKeyword: 'z85 encode',
     metaDescription: 'Encode text as Z85 (ZeroMQ Base85). Input length must be a multiple of 4 bytes. In-browser.',
@@ -754,6 +912,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'base91-decode',
     slug: 'base91-decode',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'basE91 Decode Online',
     primaryKeyword: 'base91 decode',
     metaDescription: 'Decode basE91 text back to the original data. Free, in-browser.',
@@ -767,6 +927,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'base91-encode',
     slug: 'base91-encode',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'basE91 Encode Online',
     primaryKeyword: 'base91 encode',
     metaDescription: 'Encode text as basE91. Free, in-browser.',
@@ -782,6 +944,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'quoted-printable-decode',
     slug: 'quoted-printable-decode',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Quoted-Printable Decode Online — Decode =C3=A9 Email Text',
     primaryKeyword: 'quoted printable decode',
     metaDescription: 'Decode quoted-printable email text (=C3=A9, =3D, soft line breaks) back to readable UTF-8. Free, in-browser.',
@@ -795,6 +959,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'quoted-printable-encode',
     slug: 'quoted-printable-encode',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Quoted-Printable Encode Online',
     primaryKeyword: 'quoted printable encode',
     metaDescription: 'Encode text as quoted-printable (RFC 2045) with soft line breaks at 76 characters. Free, in-browser.',
@@ -808,6 +974,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'mime-header-decode',
     slug: 'mime-encoded-word-decoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'MIME Encoded-Word Decoder — Decode =?UTF-8?B?…?= Email Subjects',
     primaryKeyword: 'decode email subject utf-8',
     metaDescription: 'Decode RFC 2047 encoded-words like =?UTF-8?B?…?= and =?ISO-8859-1?Q?…?= in email subjects and headers. Free, in-browser.',
@@ -821,6 +989,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'mime-header-encode',
     slug: 'mime-encoded-word-encoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'MIME Encoded-Word Encoder — Encode Email Subjects',
     primaryKeyword: 'encode email subject utf-8',
     metaDescription: 'Encode non-ASCII email subjects and headers as =?UTF-8?B?…?= encoded-words. Free, in-browser.',
@@ -836,6 +1006,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'sourcemap-decode',
     slug: 'source-map-decoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Source Map Decoder — Decode VLQ Mappings Online',
     primaryKeyword: 'source map decoder',
     metaDescription: 'Decode the Base64 VLQ mappings of a JavaScript source map into generated → original line and column positions. Free, in-browser.',
@@ -852,6 +1024,8 @@ const PAGES: ToolSeoData[] = [
   {
     id: 'vlq-encode',
     slug: 'base64-vlq-encoder',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Base64 VLQ Encoder — Source Map Segments',
     primaryKeyword: 'base64 vlq encode',
     metaDescription: 'Encode integers as a source map Base64 VLQ segment. Free, in-browser.',

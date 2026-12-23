@@ -14,6 +14,8 @@ export const JSONISH_SEO_DATA: ToolSeoData[] = [
   {
     id: 'fix-json',
     slug: 'fix-json',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-23',
     heading: 'Fix JSON — Convert JSON-like Text to Valid JSON Online',
     primaryKeyword: 'fix json online',
     metaDescription:
@@ -47,10 +49,37 @@ export const JSONISH_SEO_DATA: ToolSeoData[] = [
     relatedToolIds: ['json-formatter', 'json-to-code', 'json-unescape', 'json-to-yaml'],
     keywords: ['fix json', 'repair json', 'convert to json', 'invalid json fixer', 'relaxed json to json', 'json-like to json'],
     exampleInput: "{\n  // copied from a debugger\n  id: 42,\n  name: 'Ada',\n  tags: ['admin', 'ops',],\n  score: NaN,\n}",
+    limitations: [
+      'Only data is converted. Object identities such as <__main__.User object at 0x7f…> or Java’s [I@1b6d3586 carry no values and are kept as strings with a warning.',
+      'Duplicate keys keep the last value, as JSON.parse does, and are reported as warnings.',
+      'Comments are dropped; strict JSON has nowhere to put them.',
+    ],
+    examples: [
+      { label: 'JS object with comments', input: "{\n  // copied from a debugger\n  id: 42,\n  name: 'Ada',\n  tags: ['admin', 'ops',],\n  score: NaN,\n}" },
+      { label: 'Python dict', input: "{'id': 42, 'active': True, 'manager': None, 'tags': ('admin', 'ops')}" },
+      { label: 'MongoDB shell', input: '{ _id: ObjectId("5f1d7f0e2c3b4a0012345678"), createdAt: ISODate("2024-01-02T03:04:05Z"), count: NumberLong(42) }' },
+      { label: 'Stringified JSON', input: '"{\\"user\\":{\\"id\\":42,\\"name\\":\\"Ada\\"}}"' },
+    ],
+    troubleshooting: [
+      {
+        problem: 'The whole input came back as one JSON string',
+        fix: 'Text before the opening { or [ — a log prefix such as INFO payload= — makes the input look like a plain value. Delete everything before the first brace and convert again.',
+      },
+      {
+        problem: '“Unexpected end of input: "[" opened here is never closed”',
+        fix: 'The dump was cut off, which log shippers and terminals do to long lines. The message names where the unclosed bracket starts; copy the full value from the source instead of the truncated log line.',
+      },
+      {
+        problem: 'Warnings about ambiguous values',
+        fix: 'Formats that do not quote strings (Java toString, Go %v) cannot always tell a comma inside a value from a field separator. Check each flagged position; the converter keeps going and never drops data silently.',
+      },
+    ],
   },
   {
     id: 'fix-json',
     slug: 'python-dict-to-json',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-23',
     heading: 'Python Dict to JSON — Convert Python repr Output Online',
     primaryKeyword: 'python dict to json',
     metaDescription:
@@ -84,10 +113,36 @@ export const JSONISH_SEO_DATA: ToolSeoData[] = [
     preset: { dialect: 'python' },
     exampleInput:
       "{'id': 42, 'name': 'Ada', 'active': True, 'manager': None, 'score': Decimal('9.5'), 'tags': ('admin', 'ops'), 'joined': datetime.datetime(2024, 1, 2, 3, 4)}",
+    limitations: [
+      'Instances of your own classes, such as User(name=\'a\'), are kept as strings with a warning: their repr is not guaranteed to show the real fields.',
+      'Non-string keys (1, (1, 2)) are turned into strings, because JSON object keys must be strings.',
+      'This reads repr() / print() output. Pickle files and other binary formats are not supported.',
+    ],
+    examples: [
+      { label: 'Dict with Decimal & datetime', input: "{'id': 42, 'name': 'Ada', 'active': True, 'manager': None, 'score': Decimal('9.5'), 'tags': ('admin', 'ops'), 'joined': datetime.datetime(2024, 1, 2, 3, 4)}" },
+      { label: 'boto3 response', input: "{'ResponseMetadata': {'RequestId': 'abc-123', 'HTTPStatusCode': 200, 'RetryAttempts': 0}, 'Buckets': [{'Name': 'logs', 'CreationDate': datetime.datetime(2024, 5, 1, 8, 30, tzinfo=tzutc())}]}" },
+      { label: 'Sets, bytes and NaN', input: "{'ids': {1, 2, 3}, 'pair': (1, 'a'), 'raw': b'abc', 'ratio': float('nan')}" },
+    ],
+    troubleshooting: [
+      {
+        problem: 'datetime lost its timezone',
+        fix: 'Offsets are kept when the repr includes them: tzinfo=tzutc() and datetime.timezone.utc become Z. A naive datetime has no offset in Python either, so none is added.',
+      },
+      {
+        problem: '<__main__.User object at 0x7f…> in the output',
+        fix: 'That is Python’s default repr for a class without __repr__ — the data was never printed. Print obj.__dict__ or dataclasses.asdict(obj) instead and paste that.',
+      },
+      {
+        problem: 'NaN became null',
+        fix: 'JSON has no NaN or Infinity. Choose "string" under NaN / Infinity / undefined to keep them as "NaN" and "Infinity".',
+      },
+    ],
   },
   {
     id: 'fix-json',
     slug: 'java-tostring-to-json',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-23',
     heading: 'Java toString to JSON — Convert Map, Lombok and Kotlin Output',
     primaryKeyword: 'java tostring to json',
     metaDescription:
@@ -116,10 +171,41 @@ export const JSONISH_SEO_DATA: ToolSeoData[] = [
     keywords: ['java tostring to json', 'java map tostring to json', 'lombok tostring to json', 'kotlin data class to json', 'java object string to json'],
     preset: { dialect: 'java-tostring' },
     exampleInput: 'User(id=42, name=Ada Lovelace, address=Address(city=Hangzhou, zip=310000), roles=[ADMIN, OPS], manager=null)',
+    limitations: [
+      'Java arrays print as type@hash (for example [I@1b6d3586) unless the code uses Arrays.toString(); the values were never in the output, so they cannot be recovered.',
+      'Unquoted strings that contain ", " or "=" can be read two ways. They are kept as one value and flagged, but check those positions by hand.',
+      'Every value is either inferred (numbers, booleans, null) or left as a string; Java types such as LocalDate or BigDecimal are not reconstructed.',
+    ],
+    examples: [
+      { label: 'Lombok @ToString', input: 'User(id=42, name=Ada Lovelace, address=Address(city=Hangzhou, zip=310000), roles=[ADMIN, OPS], manager=null)' },
+      { label: 'Map.toString()', input: '{name=Bob, age=3, tags=[a, b], note=hello, world}' },
+      { label: 'IntelliJ-style toString', input: "User{id=42, name='Ada', active=true}" },
+      { label: 'Kotlin data class', input: 'Order(id=7, items=[Item(sku=A-1, qty=2)], paid=false)' },
+    ],
+    troubleshooting: [
+      {
+        problem: 'The whole input came back as one JSON string',
+        fix: 'Text before the opening { or [ — a log prefix such as INFO payload= — makes the input look like a plain value. Delete everything before the first brace and convert again.',
+      },
+      {
+        problem: '“Unexpected end of input: "[" opened here is never closed”',
+        fix: 'The dump was cut off, which log shippers and terminals do to long lines. The message names where the unclosed bracket starts; copy the full value from the source instead of the truncated log line.',
+      },
+      {
+        problem: 'IDs such as 007 turned into 7',
+        fix: 'Infer types turns unquoted digits into numbers. Switch it off to keep every unquoted value as a string.',
+      },
+      {
+        problem: 'Warnings about ambiguous values',
+        fix: 'Formats that do not quote strings (Java toString, Go %v) cannot always tell a comma inside a value from a field separator. Check each flagged position; the converter keeps going and never drops data silently.',
+      },
+    ],
   },
   {
     id: 'fix-json',
     slug: 'json5-to-json',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'JSON5 to JSON — Convert JSON5, JSONC and JS Objects Online',
     primaryKeyword: 'json5 to json',
     metaDescription:
@@ -152,6 +238,8 @@ export const JSONISH_SEO_DATA: ToolSeoData[] = [
   {
     id: 'fix-json',
     slug: 'go-struct-to-json',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Go Struct Print to JSON — Convert %v and %+v Output Online',
     primaryKeyword: 'go struct print to json',
     metaDescription:
@@ -184,6 +272,8 @@ export const JSONISH_SEO_DATA: ToolSeoData[] = [
   {
     id: 'fix-json',
     slug: 'php-array-to-json',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'PHP Array to JSON — Convert var_export and print_r Output',
     primaryKeyword: 'php array to json',
     metaDescription:
@@ -216,6 +306,8 @@ export const JSONISH_SEO_DATA: ToolSeoData[] = [
   {
     id: 'fix-json',
     slug: 'ruby-hash-to-json',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Ruby Hash to JSON — Convert Hash#inspect Output Online',
     primaryKeyword: 'ruby hash to json',
     metaDescription:
@@ -244,6 +336,8 @@ export const JSONISH_SEO_DATA: ToolSeoData[] = [
   {
     id: 'fix-json',
     slug: 'mongodb-shell-to-json',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'MongoDB Shell to JSON — Convert ObjectId, ISODate and NumberLong',
     primaryKeyword: 'mongodb shell to json',
     metaDescription:
@@ -276,6 +370,8 @@ export const JSONISH_SEO_DATA: ToolSeoData[] = [
   {
     id: 'fix-json',
     slug: 'unescape-stringified-json',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'Unescape Stringified JSON — Decode Nested, Double-Encoded JSON',
     primaryKeyword: 'unescape stringified json',
     metaDescription:
@@ -308,6 +404,8 @@ export const JSONISH_SEO_DATA: ToolSeoData[] = [
   {
     id: 'json-to-code',
     slug: 'json-to-code-literal',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-18',
     heading: 'JSON to Code Literal — Python, JavaScript, PHP, Ruby and Java',
     primaryKeyword: 'json to code literal',
     metaDescription:
@@ -340,6 +438,8 @@ export const JSONISH_SEO_DATA: ToolSeoData[] = [
   {
     id: 'json-to-code',
     slug: 'json-to-python-dict',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-23',
     heading: 'JSON to Python Dict — Convert JSON to a Python Literal Online',
     primaryKeyword: 'json to python dict',
     metaDescription:
@@ -368,5 +468,23 @@ export const JSONISH_SEO_DATA: ToolSeoData[] = [
     keywords: ['json to python dict', 'json to python', 'convert json to python dictionary online', 'json true false null to python'],
     preset: { target: 'python' },
     exampleInput: '{"id": 42, "name": "Ada", "active": true, "manager": null, "tags": ["admin", "ops"]}',
+    limitations: [
+      'NaN and Infinity (accepted in relaxed input) become None, with a warning.',
+      'Output is a literal, not a class: if your code expects dataclasses or Pydantic models, construct them from the dict.',
+    ],
+    examples: [
+      { label: 'API response', input: '{"id": 42, "name": "Ada", "active": true, "manager": null, "tags": ["admin", "ops"]}' },
+      { label: 'Big integer & Unicode', input: '{"id": 12345678901234567890, "city": "Zürich", "ok": false, "items": [{"sku": "A-1"}]}' },
+    ],
+    troubleshooting: [
+      {
+        problem: 'My input is not strict JSON',
+        fix: 'Relaxed input — single quotes, trailing commas, comments, JSON5 — is read as well; the badge shows which format was recognised. For anything else, run it through Fix JSON first.',
+      },
+      {
+        problem: 'I need double quotes',
+        fix: 'Switch Quotes to "double". Both are valid Python; double quotes avoid escaping apostrophes in text.',
+      },
+    ],
   },
 ];

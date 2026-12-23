@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { TOOL_COUNT } from '@/lib/seo/stats';
 
 export const alt = 'SmartDevBox — Developer Toolbox';
 export const size = { width: 1200, height: 630 };
@@ -33,7 +34,7 @@ export default function OgImage() {
             letterSpacing: '0.05em',
           }}
         >
-          FREE · AI-POWERED · 80+ TOOLS
+          {`FREE · AI-POWERED · ${TOOL_COUNT} TOOLS`}
         </div>
 
         {/* Title */}

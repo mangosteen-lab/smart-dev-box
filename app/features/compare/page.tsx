@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { RelatedArticles } from '@/components/features/RelatedArticles';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
-  title: 'Text & Code Diff Comparison Tool | SmartDevBox',
+  title: 'Text & Code Diff Comparison Tool',
   description:
     'SmartDevBox includes a free side-by-side diff tool. Paste two versions of any text or code and see additions, deletions, and unchanged lines highlighted instantly in the browser.',
   keywords: [
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/features/compare' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article',
     siteName: 'SmartDevBox',
     title: 'Text & Code Diff Comparison | SmartDevBox',
