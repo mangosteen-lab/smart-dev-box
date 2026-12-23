@@ -44,6 +44,22 @@ test('tool page examples load and run in one click', async ({ page }) => {
   await expect(page.locator('a[href="/tools/lz-string-compress"]').first()).toBeAttached();
 });
 
+test('tool page keeps input typed before the page hydrates', async ({ page }) => {
+  await page.route(/\/_next\/static\/chunks\//, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    await route.continue();
+  });
+  await page.goto('/tools/base64-decoder', { waitUntil: 'commit' });
+  const panel = page.getByTestId('article-tool-panel');
+  await panel.getByTestId('article-tool-input').fill('SGVsbG8gV29ybGQ=');
+  await page.waitForLoadState('load');
+  // A click that lands before hydration is lost, so retry it; the typed text must survive either way.
+  await expect(async () => {
+    await panel.getByRole('button', { name: 'Base64 Decode' }).click();
+    await expect(panel.getByTestId('article-tool-output')).toContainText('Hello World', { timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+});
+
 test('regex tester runs with an editable pattern', async ({ page }) => {
   await page.goto('/tools/regex-tester');
   const panel = page.getByTestId('article-tool-panel');

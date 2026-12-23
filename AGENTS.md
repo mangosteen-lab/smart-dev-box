@@ -36,7 +36,7 @@ make typecheck
 make lint
 ```
 
-Playwright starts `npm run dev:e2e` on `127.0.0.1:3000`. The config uses `/usr/bin/google-chrome` when available; otherwise install Chromium once with:
+Playwright starts `npm run dev:e2e` on `127.0.0.1:3000`. With `E2E_SERVER=start` it serves the existing production build instead (CI does this after `npm run build`); `PLAYWRIGHT_PORT` changes the port. The config uses `/usr/bin/google-chrome` when available; otherwise install Chromium once with:
 
 ```bash
 npx playwright install chromium

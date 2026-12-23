@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { usePrehydrationInput } from './usePrehydrationInput';
 import { useDevboxStore } from '@/store/devbox';
 import {
   DIALECTS,
@@ -100,6 +101,7 @@ export function FixJsonPanel({ preset, standalone = false, initialInput = '' }: 
   const [unwrap, setUnwrap] = useState<'auto' | 'on' | 'off'>('auto');
   const [indent, setIndent] = useState<IndentChoice>('2');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  usePrehydrationInput(textareaRef, input, setInput);
 
   const options: ConvertOptions = {
     dialect,
@@ -197,6 +199,7 @@ export function JsonToCodePanel({ preset, standalone = false, initialInput = '' 
   const [quote, setQuote] = useState<QuoteStyle>('single');
   const [indent, setIndent] = useState<IndentChoice>('2');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  usePrehydrationInput(textareaRef, input, setInput);
 
   const [result, run, manual] = useRunner<CodeResult>(
     input,

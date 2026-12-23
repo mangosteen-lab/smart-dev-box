@@ -193,4 +193,4 @@ No dependencies were added.
   - 6 codec tool descriptions are shorter than 70 characters.
 - 24 registered text tools have no landing page. They are reachable in the app but not indexable.
 - On narrow phones the navbar's "100% client-side" pill is clipped at the right edge. This was already the case before these changes.
-- Playwright runs against the dev server. On a cold start, parallel tests can hit the 30 s timeout while pages compile (seen once in two full runs; the rerun passed). The new spec uses a 90 s timeout. Running e2e against `next start` would remove the problem.
+- Fixed after the first CI run: text typed or pasted before React hydrated was ignored by the home input and the tool-page panels (`components/tools/usePrehydrationInput.ts`, with e2e regression tests). CI now runs Playwright against the production build (`E2E_SERVER=start`), which removes dev-server compile races. Local `npm run test:e2e` still uses the dev server.

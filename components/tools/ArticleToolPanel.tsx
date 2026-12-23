@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { usePrehydrationInput } from './usePrehydrationInput';
 import { getToolById } from '@/lib/tools';
 import type { ToolResult } from '@/lib/tools/types';
 import type { ToolExample } from '@/lib/tools/seo-data';
@@ -196,6 +197,10 @@ export function ArticleToolPanel({ toolId, title, initialInput = '', examples = 
     return { ...initial, ...(examples[0]?.options ?? {}) };
   });
 
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // Called lazily from an effect, after handleInputChange below is defined.
+  usePrehydrationInput(textareaRef, input, (value) => handleInputChange(value));
+
   if (actions.length === 0) return null;
 
   const activeTool = actions.find((action) => action.id === activeToolId) ?? actions[0];
@@ -342,6 +347,7 @@ export function ArticleToolPanel({ toolId, title, initialInput = '', examples = 
         <label className="article-tool-pane">
           <span className="article-tool-pane-label">input</span>
           <textarea
+            ref={textareaRef}
             data-testid="article-tool-input"
             value={input}
             onChange={(event) => handleInputChange(event.target.value)}

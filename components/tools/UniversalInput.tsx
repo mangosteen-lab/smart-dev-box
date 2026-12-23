@@ -9,6 +9,7 @@ import { runToolTracked, toolAnalyticsParams } from '@/lib/tools/run-tracked';
 import { track } from '@/lib/analytics';
 import type { DetectionResult } from '@/lib/tools/types';
 import { HOME_EXAMPLES, topDetection } from '@/lib/home-examples';
+import { usePrehydrationInput } from './usePrehydrationInput';
 
 const PLACEHOLDER = `Paste anything here — JSON, Base64, XML, timestamps, JWT tokens, UUIDs, URLs…`;
 
@@ -112,6 +113,8 @@ export function UniversalInput() {
     },
     [setInput, setDetectionResults, reportDetection]
   );
+
+  usePrehydrationInput(textareaRef, input, handleInputChange);
 
   /** OCR an image file and feed extracted text into the input pipeline */
   const handleImageFile = useCallback(async (file: File | Blob) => {
