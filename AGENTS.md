@@ -16,6 +16,7 @@ Use these before handing work back:
 ```bash
 npm run check        # TypeScript + ESLint + Jest
 npm run build        # Next.js production build
+npm run seo:audit    # after build: sitemap, metadata, links (see docs/SEO_IMPROVEMENTS.md)
 ```
 
 Use these when browser behavior is touched:
@@ -35,7 +36,7 @@ make typecheck
 make lint
 ```
 
-Playwright starts `npm run dev:e2e` on `127.0.0.1:3000`. The config uses `/usr/bin/google-chrome` when available; otherwise install Chromium once with:
+Playwright starts `npm run dev:e2e` on `127.0.0.1:3000`. With `E2E_SERVER=start` it serves the existing production build instead (CI does this after `npm run build`); `PLAYWRIGHT_PORT` changes the port. The config uses `/usr/bin/google-chrome` when available; otherwise install Chromium once with:
 
 ```bash
 npx playwright install chromium
@@ -53,6 +54,8 @@ In restricted sandboxes, local server binding may require elevated execution.
 - `store/devbox.ts` - Central Zustand store and persisted UI state.
 - `lib/tools/` - Tool registry, core types, and category implementations.
 - `plugins/` - Bundled plugin JSON files.
+- `lib/seo/` - Site URL, metadata builder, route registry (sitemap source), categories, glossary, related tools.
+- `lib/analytics.ts` - The only way to send analytics events; allowlisted, sanitized parameters.
 - `e2e/` - Playwright smoke tests.
 - `docs/` - Product behavior references.
 - `openspec/` - Historical feature specs and task docs.
@@ -87,6 +90,14 @@ For a standard text-in/text-out tool:
 2. Include useful `keywords` for sidebar and command palette search.
 3. Add focused unit tests in `__tests__/tools.test.ts` for parsing, valid output, invalid input, and empty input behavior.
 4. Run `npm run check`.
+
+For a tool landing page (`/tools/<slug>`):
+
+1. Add a `ToolSeoData` entry (`lib/tools/seo-data*.ts`) with `createdAt`/`updatedAt` set to the real date. Bump `updatedAt` only when the page content changes; it becomes the sitemap `lastmod`. Never derive it from the build time.
+2. Add the slug to a category in `lib/seo/categories.ts` (tests fail on uncategorised pages). The sitemap, category pages and related links pick it up automatically.
+3. Titles and headings never contain the brand: `buildPageMetadata` / the root template add it once.
+4. `examples`, `supportedFormats`, `limitations` and `troubleshooting` are optional; every example is executed by `__tests__/seo-content.test.ts`, so only add ones that work.
+5. Static pages are listed in `STATIC_ROUTES` (`lib/seo/routes.ts`); a test fails if a page file is missing from it.
 
 For generator tools:
 
@@ -155,6 +166,7 @@ Codec tools (`lib/tools/encoding/codecs.ts`) keep their parsers in `lib/codecs/`
 - Prefer existing local patterns over new abstractions.
 - Keep tool implementations pure where possible.
 - Keep server API routes small and avoid sending full user input unless explicitly needed.
+- Send analytics only through `track()` in `lib/analytics.ts`, with its allowlisted parameters. Never pass input, output, error messages or anything derived from them.
 - Do not commit generated output such as `.next`, `.open-next`, `playwright-report`, `test-results`, or `coverage`.
 - Avoid broad refactors while adding a tool or fixing one workflow.
 - Keep comments short and only where they clarify non-obvious logic.

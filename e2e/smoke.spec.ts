@@ -204,3 +204,14 @@ test('opens smart regex as a full panel and suggests by selected text', async ({
   await expect(details.getByRole('button', { name: /Fields & details: Header Host:/ })).toBeVisible();
   await expect(details.getByRole('button', { name: /Fields & details: Header Trace-Id:/ })).toBeVisible();
 });
+
+test('keeps input typed before the page hydrates', async ({ page }) => {
+  // Hold back the JS so the server-rendered textarea is filled before React takes over.
+  await page.route(/\/_next\/static\/chunks\//, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  await page.getByTestId('universal-input').fill('{"b":2,"a":1}');
+  await expect(page.getByRole('button', { name: /JSON Formatter/ }).first()).toBeVisible({ timeout: 15_000 });
+});

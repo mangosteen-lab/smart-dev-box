@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { RelatedArticles } from '@/components/features/RelatedArticles';
 import { CODEC_SEO_DATA } from '@/lib/tools/seo-data-codecs';
 import { JSONISH_SEO_DATA } from '@/lib/tools/seo-data-jsonish';
+import { TOOL_COUNT } from '@/lib/seo/stats';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 /* ── Tool data ────────────────────────────────────────────────────────────── */
 
@@ -226,13 +228,14 @@ TOOLS.push(
   },
 );
 
-const TOTAL = TOOLS.reduce((sum, cat) => sum + cat.tools.length, 0);
+// The headline count is the live registry size, so it can never drift from the app.
+const TOTAL = TOOL_COUNT;
 const CATEGORY_NAMES = TOOLS.map((c) => c.category).join(', ');
 
 /* ── Metadata ─────────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: `${TOTAL}+ Built-in Developer Tools — Complete List | SmartDevBox`,
+  title: `${TOTAL} Built-in Developer Tools — Complete List`,
   description:
     `SmartDevBox ships with ${TOTAL} free, browser-based developer tools across ${TOOLS.length} categories: ${CATEGORY_NAMES}. ` +
     `Every tool runs entirely client-side — no sign-up, no install, no data sent to a server.`,
@@ -254,7 +257,8 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/features/tools' },
   openGraph: {
-    title: `${TOTAL}+ Built-in Developer Tools | SmartDevBox`,
+    images: OG_IMAGES,
+    title: `${TOTAL} Built-in Developer Tools — Complete List`,
     description:
       `Complete list of every tool in SmartDevBox: encoding, formatting, conversion, compression, binary formats, generation, inspection, and text — ` +
       `all ${TOTAL} tools are free and run entirely in your browser.`,
@@ -263,7 +267,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${TOTAL}+ Built-in Developer Tools | SmartDevBox`,
+    title: `${TOTAL} Built-in Developer Tools — Complete List`,
     description:
       `${TOTAL} free, browser-based developer tools across ${TOOLS.length} categories. No sign-up. No install. 100% client-side.`,
   },
@@ -277,7 +281,7 @@ const jsonLd = {
   name: `SmartDevBox — ${TOTAL} Built-in Developer Tools`,
   description: `Complete list of all ${TOTAL} developer tools available in SmartDevBox, grouped by category.`,
   url: 'https://smartdevbox.com/features/tools',
-  numberOfItems: TOTAL,
+  numberOfItems: TOOLS.reduce((sum, cat) => sum + cat.tools.length, 0),
   itemListElement: TOOLS.flatMap((cat, ci) =>
     cat.tools.map((tool, ti) => ({
       '@type': 'ListItem',
@@ -305,7 +309,7 @@ export default function ToolsPage() {
             <span className="feat-eyebrow-dot" />
             Complete Reference
           </div>
-          <h1 className="feat-h1" itemProp="name">{TOTAL}+ Built-in Developer Tools</h1>
+          <h1 className="feat-h1" itemProp="name">{TOTAL} Built-in Developer Tools</h1>
           <p className="feat-lead" itemProp="description">
             Every tool ships out-of-the-box — no extensions, no account, no install.
             All {TOTAL} tools across {TOOLS.length} categories run entirely in
@@ -373,7 +377,7 @@ export default function ToolsPage() {
               <div itemScope itemType="https://schema.org/Answer" itemProp="acceptedAnswer">
                 <p itemProp="text">
                   Yes. All {TOTAL} tools in SmartDevBox are free with no account required.
-                  There is no premium tier, no rate limit, and no usage tracking.
+                  There is no premium tier and no rate limit, and nothing you paste is tracked.
                 </p>
               </div>
             </div>

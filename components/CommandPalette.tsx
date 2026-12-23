@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useDevboxStore } from '@/store/devbox';
-import { getAllTools, executeTool } from '@/lib/tools';
+import { getAllTools } from '@/lib/tools';
 import type { ToolDefinition } from '@/lib/tools/types';
+import { runToolTracked } from '@/lib/tools/run-tracked';
 
 export function CommandPalette() {
   const {
@@ -78,7 +79,7 @@ export function CommandPalette() {
     setCommandPaletteOpen(false);
     if (input.trim()) {
       const tool = allTools.find((t) => t.id === toolId);
-      const result = await executeTool(toolId, input);
+      const result = await runToolTracked(toolId, input, 'command_palette');
       addOutput({ toolId, toolName: tool?.name ?? toolId, result, timestamp: Date.now() });
     }
   }, [input, allTools, setActiveToolId, addRecentTool, setMobileSidebarOpen, setCommandPaletteOpen, addOutput]);

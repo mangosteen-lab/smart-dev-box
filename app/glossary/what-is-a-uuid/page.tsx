@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'What Is a UUID? Versions, Format & When to Use Each',
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/glossary/what-is-a-uuid' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article', siteName: 'SmartDevBox',
     title: 'What Is a UUID? Versions, Format & When to Use Each',
     description: 'A UUID is a 128-bit identifier in 8-4-4-4-12 hex format. Learn UUID v1, v4, v5, v7 and when to use UUID vs ULID.',
@@ -48,8 +50,7 @@ const breadcrumbJsonLd = {
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'SmartDevBox', item: 'https://smartdevbox.com' },
-    { '@type': 'ListItem', position: 2, name: 'Glossary', item: 'https://smartdevbox.com/glossary/what-is-a-uuid' },
-    { '@type': 'ListItem', position: 3, name: 'What Is a UUID?', item: 'https://smartdevbox.com/glossary/what-is-a-uuid' },
+    { '@type': 'ListItem', position: 2, name: 'What Is a UUID?', item: 'https://smartdevbox.com/glossary/what-is-a-uuid' },
   ],
 };
 

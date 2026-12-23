@@ -6,6 +6,10 @@ const systemChrome =
   (existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
 const serverPort = Number(process.env.PLAYWRIGHT_PORT || 3000);
 const baseURL = `http://127.0.0.1:${serverPort}`;
+// E2E_SERVER=start serves the existing production build (run `npm run build` first).
+// CI uses it: pages are precompiled, so tests don't race dev-server compilation.
+const useBuild = process.env.E2E_SERVER === 'start';
+const devCommand = serverPort === 3000 ? 'npm run dev:e2e' : `npx next dev --webpack -H 127.0.0.1 -p ${serverPort}`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -21,7 +25,7 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: serverPort === 3000 ? 'npm run dev:e2e' : `npx next dev --webpack -H 127.0.0.1 -p ${serverPort}`,
+    command: useBuild ? `npx next start -H 127.0.0.1 -p ${serverPort}` : devCommand,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

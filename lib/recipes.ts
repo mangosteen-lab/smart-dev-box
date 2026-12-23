@@ -17,6 +17,10 @@ export interface RecipeExample {
 
 export interface EngineeringRecipe {
   slug: string;
+  /** First-published date (YYYY-MM-DD), when known. */
+  createdAt?: string;
+  /** Last significant content change (YYYY-MM-DD); the sitemap <lastmod>. */
+  updatedAt?: string;
   title: string;
   shortTitle: string;
   category: 'API Debugging' | 'DevOps' | 'Security' | 'Logs' | 'AI';
@@ -37,6 +41,7 @@ export interface EngineeringRecipe {
 export const ENGINEERING_RECIPES: EngineeringRecipe[] = [
   {
     slug: 'compare-json-api-responses',
+    updatedAt: '2026-06-03',
     title: 'How to Compare Two Large JSON API Responses',
     shortTitle: 'Compare JSON responses',
     category: 'API Debugging',
@@ -117,6 +122,7 @@ export const ENGINEERING_RECIPES: EngineeringRecipe[] = [
   },
   {
     slug: 'decode-jwt-token-from-azure-ad',
+    updatedAt: '2026-12-23',
     title: 'How to Decode a JWT Token from Azure AD or Entra ID',
     shortTitle: 'Decode Azure AD JWTs',
     category: 'Security',
@@ -151,6 +157,11 @@ export const ENGINEERING_RECIPES: EngineeringRecipe[] = [
         body:
           'Copy exp or iat into the Unix Timestamp Converter to see the exact UTC and local time represented by the claim.',
       },
+      {
+        title: 'Match the token version to your validation settings',
+        body:
+          'Check the ver claim. Version 1.0 tokens are issued by https://sts.windows.net/<tenant-id>/ and their aud is usually an Application ID URI; version 2.0 tokens are issued by https://login.microsoftonline.com/<tenant-id>/v2.0 and their aud is the API’s client ID. Your API’s expected issuer and audience must match the version it actually receives, which is set by accessTokenAcceptedVersion in the API’s app registration.',
+      },
     ],
     examples: [
       {
@@ -165,11 +176,25 @@ export const ENGINEERING_RECIPES: EngineeringRecipe[] = [
         body:
           'Use access tokens when calling APIs. ID tokens describe the signed-in user for the client application and often have the wrong audience for your backend.',
       },
+      {
+        title: 'Delegated vs application permissions',
+        body:
+          'A token obtained for a signed-in user carries delegated permissions in scp, a space-separated string. A token from the client-credentials flow (a daemon or background service) has no user and carries app roles in roles, an array. An endpoint that only checks scp rejects every service-to-service call.',
+        code:
+          '// signed-in user (delegated)\n"scp": "Orders.Read Orders.Write"\n\n// daemon / client credentials (application)\n"roles": ["Orders.Read.All"]',
+      },
+      {
+        title: 'Microsoft Graph tokens are not for your API',
+        body:
+          'If aud is https://graph.microsoft.com or 00000003-0000-0000-c000-000000000000, the client requested a token for Microsoft Graph instead of your API. Graph access tokens are meant only for Graph and will not pass your API’s validation; request a scope of your own API, such as api://<api-client-id>/Orders.Read.',
+      },
     ],
     checklist: [
       'Confirm aud matches the API, not just the frontend app.',
       'Confirm scp or roles contains the permission your endpoint requires.',
       'Check exp before debugging code.',
+      'Check ver and iss against the issuer your API is configured to trust.',
+      'Look in roles, not scp, for tokens issued to daemons and background services.',
       'Do not paste long-lived production tokens into server-side tools.',
     ],
     faqs: [
@@ -181,16 +206,22 @@ export const ENGINEERING_RECIPES: EngineeringRecipe[] = [
         q: 'Is decoding the token the same as validating it?',
         a: 'No. Decoding shows the claims. Validation also checks the signature, issuer, audience, expiry, and other policy rules on the server.',
       },
+      {
+        q: 'Why does my API reject a token that decodes fine?',
+        a: 'Decoding only shows what the token says. The usual causes are an aud that names a different app or Microsoft Graph, an issuer for the other token version, an expired exp, or a permission that is in roles while the code checks scp.',
+      },
     ],
     relatedLinks: [
       { href: '/tools/jwt-decoder', label: 'JWT Decoder', desc: 'Decode header and payload claims locally.' },
       { href: '/tools/unix-timestamp-converter', label: 'Unix Timestamp Converter', desc: 'Turn exp and iat into readable dates.' },
+      { href: '/glossary/what-is-a-jwt', label: 'What is a JWT?', desc: 'How the header, payload and signature fit together.' },
       { href: '/features/privacy', label: 'Privacy & Security', desc: 'Understand the client-side processing model.' },
     ],
     relatedRecipeSlugs: ['find-secrets-before-sharing-logs', 'compare-json-api-responses'],
   },
   {
     slug: 'extract-urls-from-log-file',
+    updatedAt: '2026-06-03',
     title: 'How to Extract All URLs from a Log File',
     shortTitle: 'Extract URLs from logs',
     category: 'Logs',
@@ -260,6 +291,7 @@ export const ENGINEERING_RECIPES: EngineeringRecipe[] = [
   },
   {
     slug: 'find-secrets-before-sharing-logs',
+    updatedAt: '2026-06-03',
     title: 'How to Find Obvious Secrets Before Sharing Logs',
     shortTitle: 'Find secrets in logs',
     category: 'Security',
@@ -331,6 +363,7 @@ export const ENGINEERING_RECIPES: EngineeringRecipe[] = [
   },
   {
     slug: 'compare-kubernetes-yaml-files',
+    updatedAt: '2026-06-03',
     title: 'How to Compare Kubernetes YAML Files Before Deploying',
     shortTitle: 'Compare Kubernetes YAML',
     category: 'DevOps',
@@ -400,6 +433,7 @@ export const ENGINEERING_RECIPES: EngineeringRecipe[] = [
   },
   {
     slug: 'extract-ips-from-nginx-logs',
+    updatedAt: '2026-06-03',
     title: 'How to Extract IP Addresses from nginx Logs',
     shortTitle: 'Extract IPs from nginx',
     category: 'Logs',
@@ -469,6 +503,7 @@ export const ENGINEERING_RECIPES: EngineeringRecipe[] = [
   },
   {
     slug: 'validate-openapi-json-before-importing',
+    updatedAt: '2026-06-03',
     title: 'How to Validate OpenAPI JSON Before Importing It',
     shortTitle: 'Validate OpenAPI JSON',
     category: 'API Debugging',
@@ -538,6 +573,7 @@ export const ENGINEERING_RECIPES: EngineeringRecipe[] = [
   },
   {
     slug: 'convert-curl-request-to-markdown',
+    updatedAt: '2026-06-03',
     title: 'How to Turn a curl Request into Markdown Documentation',
     shortTitle: 'curl to Markdown docs',
     category: 'API Debugging',
@@ -607,6 +643,7 @@ export const ENGINEERING_RECIPES: EngineeringRecipe[] = [
   },
   {
     slug: 'compare-llm-prompts-and-responses',
+    updatedAt: '2026-06-03',
     title: 'How to Compare Prompts and LLM Responses',
     shortTitle: 'Compare LLM prompts',
     category: 'AI',
@@ -676,6 +713,7 @@ export const ENGINEERING_RECIPES: EngineeringRecipe[] = [
   },
   {
     slug: 'inspect-x509-certificate-before-renewal',
+    updatedAt: '2026-06-03',
     title: 'How to Inspect an X.509 Certificate Before Renewal',
     shortTitle: 'Inspect X.509 renewal',
     category: 'Security',

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'What Is YAML? Syntax, Rules, vs JSON, and Online Converter',
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/glossary/what-is-yaml' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article', siteName: 'SmartDevBox',
     title: 'What Is YAML? Syntax, Rules, vs JSON, and Online Converter',
     description: 'YAML is a human-readable serialisation format. Learn syntax, indentation rules, and convert YAML ↔ JSON for free.',
@@ -49,8 +51,7 @@ const breadcrumbJsonLd = {
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'SmartDevBox', item: 'https://smartdevbox.com' },
-    { '@type': 'ListItem', position: 2, name: 'Glossary', item: 'https://smartdevbox.com/glossary/what-is-yaml' },
-    { '@type': 'ListItem', position: 3, name: 'What Is YAML?', item: 'https://smartdevbox.com/glossary/what-is-yaml' },
+    { '@type': 'ListItem', position: 2, name: 'What Is YAML?', item: 'https://smartdevbox.com/glossary/what-is-yaml' },
   ],
 };
 

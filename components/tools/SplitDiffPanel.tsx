@@ -1,11 +1,12 @@
 'use client';
 
 import { useState, useCallback, useRef } from 'react';
-import { executeTool, runDetection, getAllTools } from '@/lib/tools';
+import { runDetection, getAllTools } from '@/lib/tools';
 import { extractSections, type ExtractedSection } from '@/lib/tools/text';
 import { SectionPickerPopup } from '@/components/tools/ExtractorPanel';
 import { ResizablePanels } from '@/components/ResizablePanels';
 import * as Diff from 'diff';
+import { runToolTracked } from '@/lib/tools/run-tracked';
 
 // ── Numeric detection & logic operators ──────────────────────────────────────
 
@@ -717,7 +718,7 @@ export function SplitDiffPanel({
 
     setter((p) => ({ ...p, isRunning: true, activeToolId: toolId }));
     try {
-      const result = await executeTool(toolId, pane.input);
+      const result = await runToolTracked(toolId, pane.input, 'split_view');
       setter((p) => ({
         ...p,
         isRunning: false,

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'What Is a Hash Function? Definition, Examples & Common Algorithms',
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/glossary/what-is-a-hash-function' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article',
     siteName: 'SmartDevBox',
     title: 'What Is a Hash Function? Definition, Examples & Common Algorithms',
@@ -95,8 +97,7 @@ const breadcrumbJsonLd = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'SmartDevBox', item: 'https://smartdevbox.com' },
-    { '@type': 'ListItem', position: 2, name: 'Glossary', item: 'https://smartdevbox.com/glossary/what-is-a-hash-function' },
-    { '@type': 'ListItem', position: 3, name: 'What Is a Hash Function?', item: 'https://smartdevbox.com/glossary/what-is-a-hash-function' },
+    { '@type': 'ListItem', position: 2, name: 'What Is a Hash Function?', item: 'https://smartdevbox.com/glossary/what-is-a-hash-function' },
   ],
 };
 

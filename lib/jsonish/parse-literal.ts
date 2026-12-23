@@ -50,7 +50,7 @@ interface Arg {
 }
 
 const PY_CTORS = new Set([
-  'Decimal', 'datetime', 'date', 'time', 'timedelta', 'timezone', 'UUID', 'OrderedDict',
+  'Decimal', 'datetime', 'date', 'time', 'timedelta', 'timezone', 'tzutc', 'UUID', 'OrderedDict',
   'defaultdict', 'dict', 'set', 'frozenset', 'tuple', 'list', 'float', 'Counter', 'deque',
 ]);
 const MONGO_CTORS = new Set([
@@ -623,6 +623,9 @@ export class LiteralParser {
           this.warn.add('timedelta converted to a number of seconds', start);
           return num(String(seconds));
         }
+        case 'tzutc':
+          // dateutil's tzutc(), which boto3 prints inside datetime(..., tzinfo=tzutc()).
+          return str('Z');
         case 'timezone': {
           const off = a0?.type === 'number' ? Number(a0.raw) : 0;
           return str(off === 0 ? 'Z' : offsetText(off));

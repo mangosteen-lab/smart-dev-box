@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ENGINEERING_RECIPES, RECIPE_CATEGORIES } from '@/lib/recipes';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
-  title: 'Engineering Recipes for Developer Workflows | SmartDevBox',
+  title: 'Engineering Recipes for Developer Workflows',
   description:
     'Practical engineering recipes for comparing JSON responses, decoding JWTs, extracting URLs from logs, reviewing secrets, diffing Kubernetes YAML, and more.',
   keywords: [
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/recipes' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article',
     siteName: 'SmartDevBox',
     title: 'Engineering Recipes for Developer Workflows | SmartDevBox',

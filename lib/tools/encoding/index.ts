@@ -1,6 +1,9 @@
 import { registerTool } from '../registry';
 import {
+  compress as lzCompress,
+  compressToBase64,
   compressToEncodedURIComponent,
+  compressToUTF16,
   decompressFromEncodedURIComponent,
   decompressFromBase64,
   decompressFromUTF16,
@@ -22,6 +25,32 @@ const LZ_DECOMPRESSORS: [LzVariant, (s: string) => string | null][] = [
   ['raw', lzDecompress],
 ];
 
+const LZ_COMPRESSORS: Record<LzVariant, (s: string) => string> = {
+  'URL-safe': compressToEncodedURIComponent,
+  Base64: compressToBase64,
+  'UTF-16': compressToUTF16,
+  raw: lzCompress,
+};
+
+/**
+ * LZ-String is deterministic, so a genuine value re-compresses to itself
+ * (ignoring Base64 padding and UTF-16's trailing space). Junk that happens to
+ * "decompress" does not.
+ */
+function lzRoundTrips(variant: LzVariant, value: string, text: string): boolean {
+  const norm = (v: string) => v.trim().replace(/=+$/, '');
+  try { return norm(LZ_COMPRESSORS[variant](text)) === norm(value); } catch { return false; }
+}
+
+type LzResult = { text: string; variant: LzVariant; exact: boolean };
+
+/** Exact round-trips first, then the longer text. */
+function betterLz(a: LzResult | null, b: LzResult): boolean {
+  if (!a) return true;
+  if (a.exact !== b.exact) return b.exact;
+  return b.text.length > a.text.length;
+}
+
 // For auto-detection we only consider the variants people actually paste into a
 // text field (URL-safe and Base64). The UTF-16 and raw variants emit arbitrary
 // high/control characters, and plain `decompress` returns a stray 1-char result
@@ -29,14 +58,14 @@ const LZ_DECOMPRESSORS: [LzVariant, (s: string) => string | null][] = [
 // available for manual execution below.
 const LZ_DETECT_VARIANTS = new Set<LzVariant>(['URL-safe', 'Base64']);
 
-/** True when `s` is mostly printable text (no U+FFFD, ≥90% printable/whitespace). */
+/** True when `s` is mostly printable text (no U+FFFD, ≥90% printable/whitespace; C1 controls are not printable). */
 function looksLikeText(s: string): boolean {
   if (!s || s.includes('�')) return false;
   const chars = [...s];
   let printable = 0;
   for (const ch of chars) {
     const c = ch.codePointAt(0)!;
-    if (c === 9 || c === 10 || c === 13 || (c >= 32 && c !== 127)) printable++;
+    if (c === 9 || c === 10 || c === 13 || (c >= 32 && c !== 127 && !(c >= 0x80 && c <= 0x9f))) printable++;
   }
   return printable / chars.length >= 0.9;
 }
@@ -49,19 +78,68 @@ function looksLikeText(s: string): boolean {
 function decompressLzAnyVariant(
   input: string,
   detectOnly = false,
-): { text: string; variant: LzVariant } | null {
+): LzResult | null {
   const trimmed = input.trim();
   if (!trimmed) return null;
-  let best: { text: string; variant: LzVariant } | null = null;
+  let best: LzResult | null = null;
   for (const [variant, fn] of LZ_DECOMPRESSORS) {
     if (detectOnly && !LZ_DETECT_VARIANTS.has(variant)) continue;
     let out: string | null = null;
     try { out = fn(trimmed); } catch { out = null; }
     if (!out || !looksLikeText(out)) continue;
     if (detectOnly && out.length < 3) continue;
-    if (!best || out.length > best.text.length) best = { text: out, variant };
+    const r: LzResult = { text: out, variant, exact: lzRoundTrips(variant, trimmed, out) };
+    if (betterLz(best, r)) best = r;
   }
   return best;
+}
+
+/**
+ * Candidate LZ-String values in pasted text, most likely first: the value as
+ * pasted, values inside a URL's hash and query string (share links such as
+ * https://example.com/play#code/<value>), and copies with the damage that
+ * URL handling commonly causes undone ("+" turned into spaces, %-encoding).
+ */
+export function lzCandidates(input: string): string[] {
+  const trimmed = input.trim().replace(/^["'`]|["'`]$/g, '');
+  const out: string[] = [trimmed];
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) || trimmed.startsWith('#') || trimmed.startsWith('?')) {
+    const tail = trimmed.replace(/^[^?#]*/, '');
+    for (const part of tail.split(/[?#&]+/)) {
+      // "state=<value>" → value; Base64 "=" padding is not a separator.
+      const value = part.match(/^[\w.[\]-]+=(.+)$/)?.[1] ?? part;
+      for (const token of [value, value.slice(value.lastIndexOf('/') + 1)]) if (token.length >= 8) out.push(token);
+    }
+  }
+  for (const c of [...out]) {
+    if (/ /.test(c)) out.push(c.replace(/ /g, '+'));
+    if (/%[0-9A-Fa-f]{2}/.test(c)) {
+      try { out.push(decodeURIComponent(c)); } catch { /* not valid percent-encoding */ }
+    }
+  }
+  return Array.from(new Set(out.filter(Boolean)));
+}
+
+/**
+ * Decompresses every candidate (see lzCandidates) and keeps the best result:
+ * one that round-trips exactly, else the longest. Arbitrary strings can
+ * "decompress" to a couple of junk characters, so a result that does not
+ * round-trip must be at least 3 characters long.
+ */
+export function decompressLzFromPaste(input: string): LzResult | null {
+  let best: LzResult | null = null;
+  for (const candidate of lzCandidates(input)) {
+    const r = decompressLzAnyVariant(candidate);
+    if (r && betterLz(best, r)) best = r;
+  }
+  if (best && !best.exact && best.text.length < 3) return null;
+  return best;
+}
+
+function looksLikeJson(text: string): boolean {
+  const t = text.trim();
+  if (!/^[[{]/.test(t)) return false;
+  try { JSON.parse(t); return true; } catch { return false; }
 }
 
 registerTool({
@@ -148,8 +226,16 @@ registerTool({
   keywords: ['jwt', 'token', 'bearer', 'auth', 'decode'],
   outputExtension: 'json',
   detect: (input) => {
+    // A JWT header is base64url JSON, so it always starts with "eyJ" ('{"').
+    // Checking that (and the base64url alphabet) keeps hostnames, URLs and
+    // version strings that merely contain two dots from matching.
     const parts = input.trim().split('.');
-    return parts.length === 3 ? 0.95 : 0;
+    if (parts.length !== 3) return 0;
+    const [header, payload, signature] = parts;
+    const b64url = /^[A-Za-z0-9_-]+$/;
+    if (!header.startsWith('eyJ') || !b64url.test(header) || !b64url.test(payload)) return 0;
+    if (signature && !b64url.test(signature)) return 0;
+    return 0.95;
   },
   execute: async (input) => {
     try {
@@ -599,11 +685,16 @@ registerTool({
   },
   execute: (input) => {
     if (!input) return { output: '', outputLanguage: 'text' };
-    const result = decompressLzAnyVariant(input);
+    const result = decompressLzFromPaste(input);
     if (!result) {
-      return { output: '', error: 'Not a valid LZ-String value (tried URL-safe, Base64, UTF-16, and raw variants)' };
+      return {
+        output: '',
+        error:
+          'Not a valid LZ-String value. Tried the URL-safe, Base64, UTF-16 and raw variants, values inside a pasted URL, ' +
+          'and the value with spaces restored to "+" and percent-encoding removed. If it came from a link, check it was not truncated.',
+      };
     }
-    return { output: result.text, outputLanguage: 'text' };
+    return { output: result.text, outputLanguage: looksLikeJson(result.text) ? 'json' : 'text' };
   },
 });
 

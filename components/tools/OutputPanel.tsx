@@ -5,6 +5,8 @@ import { useDevboxStore } from '@/store/devbox';
 import { runDetection } from '@/lib/tools';
 import { getToolById } from '@/lib/tools/registry';
 import type { ToolOutput } from '@/lib/tools/types';
+import { track } from '@/lib/analytics';
+import { toolAnalyticsParams } from '@/lib/tools/run-tracked';
 
 function getExtensionForLanguage(lang?: string): string {
   const map: Record<string, string> = {
@@ -217,6 +219,7 @@ function OutputTab({ output, onUseAsInput, inputSnapshot }: { output: ToolOutput
 
   const handleCopy = () => {
     const text = output.result.output;
+    track('copy_result', { ...toolAnalyticsParams(output.toolId), surface: 'home' });
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(text).then(() => {
         setCopied(true);
@@ -236,6 +239,7 @@ function OutputTab({ output, onUseAsInput, inputSnapshot }: { output: ToolOutput
 
   const handleDownload = () => {
     const result = output.result;
+    track('download_result', { ...toolAnalyticsParams(output.toolId), surface: 'home' });
     // Prefer outputExtension from the tool registry, then language map
     const toolDef = getToolById(output.toolId);
     const ext = toolDef?.outputExtension ?? getExtensionForLanguage(result.outputLanguage);

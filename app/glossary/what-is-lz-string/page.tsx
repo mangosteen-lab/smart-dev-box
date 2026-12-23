@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'What Is LZ-String? Compression for URLs & localStorage Explained',
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/glossary/what-is-lz-string' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article',
     siteName: 'SmartDevBox',
     title: 'What Is LZ-String? Compression for URLs & localStorage Explained',
@@ -41,6 +43,7 @@ const articleJsonLd = {
   author: { '@type': 'Organization', name: 'SmartDevBox', url: 'https://smartdevbox.com' },
   publisher: { '@type': 'Organization', name: 'SmartDevBox', url: 'https://smartdevbox.com' },
   mainEntityOfPage: 'https://smartdevbox.com/glossary/what-is-lz-string',
+  dateModified: '2026-12-23',
 };
 
 const faqJsonLd = {
@@ -84,7 +87,7 @@ const faqJsonLd = {
       name: 'How do I decompress an LZ-String value online?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Paste the compressed value into SmartDevBox. The LZ-String Decompress tool automatically tries every output variant (URL-safe, Base64, UTF-16, and raw) and returns the original text in your browser — no data leaves the page.',
+        text: 'Paste the compressed value — or the whole share link — into SmartDevBox. The LZ-String Decompress tool tries every output variant (URL-safe, Base64, UTF-16, and raw), repairs + signs that became spaces, and returns the original text in your browser — no data leaves the page.',
       },
     },
   ],
@@ -95,17 +98,24 @@ const breadcrumbJsonLd = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'SmartDevBox', item: 'https://smartdevbox.com' },
-    { '@type': 'ListItem', position: 2, name: 'Glossary', item: 'https://smartdevbox.com/glossary/what-is-lz-string' },
-    { '@type': 'ListItem', position: 3, name: 'What Is LZ-String?', item: 'https://smartdevbox.com/glossary/what-is-lz-string' },
+    { '@type': 'ListItem', position: 2, name: 'What Is LZ-String?', item: 'https://smartdevbox.com/glossary/what-is-lz-string' },
   ],
 };
 
 const VARIANT_ROWS = [
-  { fn: 'compress / decompress', alphabet: 'Raw 16-bit chars', safeFor: 'In-memory only — may contain invalid UTF-16; can be mangled by storage/transport', size: 'Smallest' },
-  { fn: 'compressToUTF16 / decompressFromUTF16', alphabet: 'Valid UTF-16 (15 bits/char)', safeFor: 'localStorage, sessionStorage, IndexedDB', size: '≈ +6%' },
-  { fn: 'compressToBase64 / decompressFromBase64', alphabet: 'A–Z a–z 0–9 + / =', safeFor: 'JSON, HTTP headers, general ASCII text', size: '≈ +33%' },
-  { fn: 'compressToEncodedURIComponent / …', alphabet: 'A–Z a–z 0–9 + - $', safeFor: 'URL query strings & hash fragments (no % escaping)', size: '≈ +33%' },
-  { fn: 'compressToUint8Array / …', alphabet: 'Raw bytes', safeFor: 'Blobs, file downloads, binary channels', size: 'Small' },
+  { fn: 'compress / decompress', alphabet: 'Any 16-bit code unit', safeFor: 'In-memory only — may contain invalid UTF-16; can be mangled by storage/transport', size: '16' },
+  { fn: 'compressToUTF16 / decompressFromUTF16', alphabet: 'Valid UTF-16 (looks like CJK text)', safeFor: 'localStorage, sessionStorage, IndexedDB', size: '15' },
+  { fn: 'compressToBase64 / decompressFromBase64', alphabet: 'A–Z a–z 0–9 + / =', safeFor: 'JSON, HTTP headers, general ASCII text', size: '6' },
+  { fn: 'compressToEncodedURIComponent / …', alphabet: 'A–Z a–z 0–9 + - $', safeFor: 'URL query strings & hash fragments (no % escaping)', size: '6' },
+  { fn: 'compressToUint8Array / …', alphabet: 'Raw bytes', safeFor: 'Blobs, file downloads, binary channels', size: '8 per byte' },
+];
+
+// Measured with lz-string 1.5 (compressToEncodedURIComponent).
+const SIZE_ROWS = [
+  { input: 'Pretty-printed JSON list, 20 records', before: '2,702', after: '1,002', change: '63% shorter' },
+  { input: 'Compact JSON app state', before: '228', after: '234', change: '3% longer' },
+  { input: 'Two-line code snippet', before: '56', after: '71', change: '27% longer' },
+  { input: 'A UUID', before: '36', after: '55', change: '53% longer' },
 ];
 
 const USE_CASES = [
@@ -221,7 +231,7 @@ export default function WhatIsLzStringPage() {
                   <th style={{ textAlign: 'left', padding: '0.5rem 1rem 0.5rem 0', color: 'var(--text2)', fontWeight: 500 }}>Function pair</th>
                   <th style={{ textAlign: 'left', padding: '0.5rem 1rem', color: 'var(--text2)', fontWeight: 500 }}>Output alphabet</th>
                   <th style={{ textAlign: 'left', padding: '0.5rem 1rem', color: 'var(--text2)', fontWeight: 500 }}>Safe for</th>
-                  <th style={{ textAlign: 'left', padding: '0.5rem 0', color: 'var(--text2)', fontWeight: 500 }}>Size vs raw</th>
+                  <th style={{ textAlign: 'left', padding: '0.5rem 0', color: 'var(--text2)', fontWeight: 500 }}>Bits per character</th>
                 </tr>
               </thead>
               <tbody>
@@ -249,13 +259,74 @@ export default function WhatIsLzStringPage() {
 
           <h2 id="compression-ratio">How Much Does It Save?</h2>
           <p>
-            Savings depend entirely on the input. Long, repetitive text — pretty-printed
-            JSON, HTML, application state with recurring keys — often shrinks by
-            <strong> 50–90%</strong> even after re-encoding to a text-safe alphabet.
-            Very short or high-entropy input (already-random tokens, tiny strings)
-            can <em>grow</em>, because the dictionary and encoding overhead exceeds
-            what little redundancy there is. LZ-String pays off on payloads of at
-            least a few hundred characters.
+            Less than people expect for short strings. The text-safe variants carry
+            only 6 bits per character, so the compressor has to remove a lot of
+            redundancy before the output is shorter than the input. Long, repetitive
+            text such as pretty-printed JSON shrinks well; a few hundred characters
+            of compact JSON comes out about the same length; anything short gets
+            longer. These are character counts for the URL-safe variant:
+          </p>
+          <div style={{ overflowX: 'auto', margin: '1rem 0' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-sm)' }}>
+              <thead>
+                <tr style={{ borderBottom: '2px solid var(--border2)' }}>
+                  {['Input', 'Characters', 'Compressed', 'Result'].map((h) => (
+                    <th key={h} style={{ textAlign: 'left', padding: '0.5rem 1rem 0.5rem 0', color: 'var(--text2)', fontWeight: 500 }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {SIZE_ROWS.map(row => (
+                  <tr key={row.input} style={{ borderBottom: '1px solid var(--border)' }}>
+                    <td style={{ padding: '0.5rem 1rem 0.5rem 0', color: 'var(--text)' }}>{row.input}</td>
+                    <td style={{ padding: '0.5rem 1rem 0.5rem 0', color: 'var(--text)' }}>{row.before}</td>
+                    <td style={{ padding: '0.5rem 1rem 0.5rem 0', color: 'var(--text)' }}>{row.after}</td>
+                    <td style={{ padding: '0.5rem 0', color: 'var(--text)', whiteSpace: 'nowrap' }}>{row.change}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Projects still use the URL-safe variant for small state because the
+            value can go into a link without any further escaping — length is a
+            side benefit, not the main reason.
+          </p>
+
+          <h2 id="recognise">How to Recognise LZ-String Output</h2>
+          <p>
+            There is no header or magic number, but a few patterns are reliable.
+            Compact JSON that starts with <code>{'{"'}</code> compresses to a value
+            starting with <code>N4Ig</code> in both the URL-safe and Base64
+            variants. URL-safe output uses only letters, digits, <code>+</code>,{' '}
+            <code>-</code> and <code>$</code>; a <code>$</code> or <code>-</code>{' '}
+            next to Base64-looking text is a strong hint. UTF-16 output looks like
+            a run of random CJK characters. If a value starts with{' '}
+            <code>H4sI</code> or <code>eJ</code>, it is gzip or zlib instead —
+            use the <Link href="/tools/gzip-decompress">Gzip Decompress</Link> tool.
+          </p>
+
+          <h2 id="in-code">Decompressing in Code</h2>
+          <p>
+            Every decompress function returns <code>null</code> or an empty
+            string instead of throwing when the input is wrong, so check the
+            result before using it:
+          </p>
+          <pre className="feat-code-block"><code>{`import LZString from 'lz-string';
+
+const value = new URLSearchParams(location.hash.slice(1)).get('state') ?? '';
+const json = LZString.decompressFromEncodedURIComponent(value);
+if (!json) {
+  // Wrong variant, truncated link, or '+' turned into a space in transit.
+  throw new Error('Could not decompress state');
+}
+const state = JSON.parse(json);`}</code></pre>
+          <p>
+            The most common silent failure is a <code>+</code> that became a
+            space: <code>URLSearchParams</code> and most form decoders treat{' '}
+            <code>+</code> in a query string as a space. Put the value in the hash
+            fragment, or replace spaces back with <code>+</code> before
+            decompressing.
           </p>
 
           <h2 id="not-encryption">LZ-String Is Not Encryption</h2>
@@ -311,9 +382,9 @@ export default function WhatIsLzStringPage() {
             {[
               { q: 'Is LZ-String the same as gzip?', a: 'No. LZ-String is a pure-JavaScript, LZ-based compressor tuned for short strings in the browser. Its output is not compatible with gzip, zlib, or DEFLATE — decompress it with LZ-String.' },
               { q: 'What is the difference between compressToBase64 and compressToEncodedURIComponent?', a: 'Base64 output uses A–Z, a–z, 0–9, + and / with = padding. EncodedURIComponent output is URL-safe: it uses - and $ instead of / and =, so it needs no percent-encoding in a query string. They are not interchangeable — decompress with the matching function.' },
-              { q: 'Why does my LZ-String value fail to decompress?', a: 'Almost always a variant mismatch — e.g. the value was produced by compressToBase64 but you are decompressing with the EncodedURIComponent function. SmartDevBox avoids this by trying every variant automatically.' },
+              { q: 'Why does my LZ-String value fail to decompress?', a: 'Usually a variant mismatch — the value was produced by compressToBase64 but you are decompressing with the EncodedURIComponent function — or the value was changed on the way: a truncated link, or + turned into a space by a query-string parser. SmartDevBox tries every variant and repairs those changes automatically.' },
               { q: 'Is LZ-String encryption?', a: 'No. It is compression with no key and no confidentiality. Anyone can decompress it. Encrypt sensitive data separately.' },
-              { q: 'Can LZ-String make my string longer?', a: 'Yes, for very short or already-random input. The dictionary and text-safe encoding add overhead that only pays off once there is enough redundancy to compress — typically a few hundred characters or more.' },
+              { q: 'Can LZ-String make my string longer?', a: 'Yes. With the URL-safe or Base64 variant each output character carries only 6 bits, so short or non-repetitive input comes out longer — a 36-character UUID becomes 55 characters. Long, repetitive text such as pretty-printed JSON shrinks substantially.' },
             ].map(({ q, a }) => (
               <div key={q} className="feat-faq-item">
                 <h3 className="feat-faq-q">{q}</h3>
@@ -322,13 +393,15 @@ export default function WhatIsLzStringPage() {
             ))}
           </div>
 
-          <h2 id="related">Related Glossary Pages</h2>
+          <h2 id="related">Related Tools and Pages</h2>
           <div className="feat-grid">
             {[
               { href: '/tools/lz-string-compress', label: 'LZ-String Compress Tool', desc: 'Compress text into a URL-safe string, entirely in your browser.' },
               { href: '/tools/lz-string-decompress', label: 'LZ-String Decompress Tool', desc: 'Auto-detects the variant (URL-safe, Base64, UTF-16, raw) and restores the text.' },
               { href: '/glossary/what-is-base64-encoding', label: 'What Is Base64 Encoding?', desc: 'The ASCII-safe alphabet used by one of LZ-String’s output variants.' },
               { href: '/glossary/what-is-a-url', label: 'What Is a URL?', desc: 'The query string and fragment are where URL-safe LZ-String payloads live.' },
+              { href: '/tools/gzip-decompress', label: 'Gzip Decompress Tool', desc: 'For H4sI… and eJ… values — gzip and zlib, the other common compressed strings.' },
+              { href: '/tools/category/compression', label: 'All Compression Tools', desc: 'Every compressor and decompressor on SmartDevBox in one list.' },
             ].map(({ href, label, desc }) => (
               <div key={href} className="feat-card">
                 <span className="feat-card-label"><Link href={href} style={{ color: 'inherit' }}>{label} →</Link></span>
@@ -348,6 +421,8 @@ export default function WhatIsLzStringPage() {
             ['#how-it-works',       'How it works'],
             ['#variants',           'Output variants'],
             ['#compression-ratio',  'How much it saves'],
+            ['#recognise',          'Recognising output'],
+            ['#in-code',            'Decompressing in code'],
             ['#not-encryption',     'Not encryption'],
             ['#use-cases',          'Use cases'],
             ['#try-it',             'Try it now'],

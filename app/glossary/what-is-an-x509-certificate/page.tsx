@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'What Is an X.509 Certificate? Structure, Fields & How TLS Uses It',
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/glossary/what-is-an-x509-certificate' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article', siteName: 'SmartDevBox',
     title: 'What Is an X.509 Certificate? Structure, Fields & How TLS Uses It',
     description: 'An X.509 certificate binds a public key to an identity. Learn its fields, chain of trust, and decode one for free.',
@@ -48,8 +50,7 @@ const breadcrumbJsonLd = {
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'SmartDevBox', item: 'https://smartdevbox.com' },
-    { '@type': 'ListItem', position: 2, name: 'Glossary', item: 'https://smartdevbox.com/glossary/what-is-an-x509-certificate' },
-    { '@type': 'ListItem', position: 3, name: 'What Is an X.509 Certificate?', item: 'https://smartdevbox.com/glossary/what-is-an-x509-certificate' },
+    { '@type': 'ListItem', position: 2, name: 'What Is an X.509 Certificate?', item: 'https://smartdevbox.com/glossary/what-is-an-x509-certificate' },
   ],
 };
 
@@ -132,7 +133,7 @@ export default function WhatIsX509Page() {
             </span>
             <p>
               Paste a PEM certificate (starting with <code style={{ fontSize: '0.9em', color: 'var(--green)' }}>-----BEGIN CERTIFICATE-----</code>) into SmartDevBox. It is auto-detected and all fields are displayed.{' '}
-              <Link href="/tools/cert-decoder"><strong>Open the Certificate Decoder →</strong></Link>
+              <Link href="/tools/certificate-decoder"><strong>Open the Certificate Decoder →</strong></Link>
             </p>
           </div>
 
@@ -153,7 +154,7 @@ export default function WhatIsX509Page() {
           <h2 id="related">Related Pages</h2>
           <div className="feat-grid">
             {[
-              { href: '/tools/cert-decoder', label: 'Certificate Decoder', desc: 'Auto-detects PEM certificates and displays all fields.' },
+              { href: '/tools/certificate-decoder', label: 'Certificate Decoder', desc: 'Auto-detects PEM certificates and displays all fields.' },
               { href: '/glossary/what-is-a-hash-function', label: 'What Is a Hash Function?', desc: 'Certificate signatures use SHA-256 or SHA-384 hashing.' },
               { href: '/glossary/what-is-base64-encoding', label: 'What Is Base64?', desc: 'PEM is a Base64 encoding of the DER binary certificate.' },
             ].map(({ href, label, desc }) => (
@@ -176,7 +177,7 @@ export default function WhatIsX509Page() {
         <p className="feat-toc-title" style={{ marginTop: '1.5rem' }}>Quick links</p>
         <ul className="feat-toc-list">
           <li className="feat-toc-item"><Link href="/">Open SmartDevBox</Link></li>
-          <li className="feat-toc-item"><Link href="/tools/cert-decoder">Certificate Decoder</Link></li>
+          <li className="feat-toc-item"><Link href="/tools/certificate-decoder">Certificate Decoder</Link></li>
         </ul>
       </aside>
     </>

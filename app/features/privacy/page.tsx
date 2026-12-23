@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { RelatedArticles } from '@/components/features/RelatedArticles';
+import { TOOL_COUNT } from '@/lib/seo/stats';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
-  title: '100% Client-Side — Your Data Never Leaves Your Browser | SmartDevBox',
+  title: '100% Client-Side — Your Data Never Leaves Your Browser',
   description:
     'SmartDevBox processes all data entirely in your browser. No server uploads, no data storage, no accounts. Safe to use with sensitive tokens, certificates, API keys, and internal data.',
   keywords: [
@@ -17,18 +19,19 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/features/privacy' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article',
     siteName: 'SmartDevBox',
     title: 'Client-Side Privacy & Security | SmartDevBox',
     description:
-      'All 97+ SmartDevBox tools run entirely in your browser. Your JWTs, certificates, API keys, and code never touch a server.',
+      `All ${TOOL_COUNT} SmartDevBox tools run entirely in your browser. Your JWTs, certificates, API keys, and code never touch a server.`,
     url: 'https://smartdevbox.com/features/privacy',
   },
   twitter: {
     card: 'summary_large_image',
     title: '100% Client-Side — Your Data Never Leaves Your Browser | SmartDevBox',
     description:
-      'All 97+ SmartDevBox tools run in the browser. No server. No account. Safe for JWTs, certificates, API keys, and sensitive internal data.',
+      `All ${TOOL_COUNT} SmartDevBox tools run in the browser. No server. No account. Safe for JWTs, certificates, API keys, and sensitive internal data.`,
   },
 };
 
@@ -94,7 +97,7 @@ export default function PrivacyPage() {
           <h1 className="feat-h1">100% Client-Side</h1>
           <p className="feat-lead">
             Your data never leaves your browser — not even a byte. Every one of the
-            97+ tools runs entirely in the browser using client-side JavaScript.
+            {TOOL_COUNT} tools runs entirely in the browser using client-side JavaScript.
           </p>
         </div>
 
@@ -170,7 +173,7 @@ export default function PrivacyPage() {
           </ul>
           <p>
             If your data must never leave your machine under any circumstances, keep AI
-            mode disabled (the default). All 97+ tools work fully without it.
+            mode disabled (the default). All {TOOL_COUNT} tools work fully without it.
           </p>
 
           <h2 id="offline">Offline Use</h2>
@@ -194,7 +197,7 @@ export default function PrivacyPage() {
             Many developer utility sites process your input on their servers — your JWT, certificate,
             or JSON is sent over the network, logged in access logs, and potentially retained.
             SmartDevBox is architected to make server transmission architecturally impossible for
-            the 98+ built-in tools:
+            the {TOOL_COUNT} built-in tools:
           </p>
           <div className="feat-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
             <div className="feat-card">
@@ -203,7 +206,7 @@ export default function PrivacyPage() {
             </div>
             <div className="feat-card">
               <span className="feat-card-label">SmartDevBox (client-side)</span>
-              <span className="feat-card-desc">All 98+ tools run in your browser tab. No HTTP request is made when you paste. There is no server to receive or log your input.</span>
+              <span className="feat-card-desc">All {TOOL_COUNT} tools run in your browser tab. No HTTP request is made when you paste. There is no server to receive or log your input.</span>
             </div>
           </div>
           <p>

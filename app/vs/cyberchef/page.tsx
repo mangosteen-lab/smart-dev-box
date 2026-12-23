@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { TOOL_COUNT } from '@/lib/seo/stats';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
-  title: 'SmartDevBox vs CyberChef — Instant Auto-Detection vs Recipe Builder',
+  title: { absolute: 'SmartDevBox vs CyberChef — Instant Auto-Detection vs Recipe Builder' },
   description:
     'Comparing SmartDevBox and CyberChef for everyday developer tasks. SmartDevBox detects formats and shows output instantly with no recipe setup. CyberChef excels at complex multi-step transformations.',
   keywords: [
@@ -16,6 +18,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/vs/cyberchef' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article',
     siteName: 'SmartDevBox',
     title: 'SmartDevBox vs CyberChef — Which Is Right for You?',
@@ -48,7 +51,7 @@ const faqJsonLd = {
       name: 'Does SmartDevBox work offline like CyberChef?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Yes. SmartDevBox is a Progressive Web App. All 97+ tools run client-side with no server dependency. Once loaded, every tool works without an internet connection.',
+        text: `Yes. SmartDevBox is a Progressive Web App. All ${TOOL_COUNT} tools run client-side with no server dependency. Once loaded, every tool works without an internet connection.`,
       },
     },
     {
@@ -88,7 +91,7 @@ const COMPARISON_ROWS = [
   },
   {
     feature: 'Number of built-in tools',
-    smartdevbox: '97+ across 6 categories',
+    smartdevbox: `${TOOL_COUNT} across 6 categories`,
     cyberchef: '300+ operations',
   },
   {
@@ -200,7 +203,7 @@ export default function VsCyberChefPage() {
           {/* What is SmartDevBox */}
           <h2 id="what-is-smartdevbox">What Is SmartDevBox?</h2>
           <p>
-            SmartDevBox is a browser-based developer toolkit with 97+ tools across encoding,
+            SmartDevBox is a browser-based developer toolkit with {TOOL_COUNT} tools across encoding,
             formatting, generation, conversion, and inspection categories. Its defining feature
             is automatic format detection: paste any text and the tool identifies the format
             (Base64, JSON, JWT, XML, SQL, Unix timestamp, URL, X.509 certificate, cron
@@ -359,7 +362,7 @@ export default function VsCyberChefPage() {
             <div className="feat-faq-item">
               <h3 className="feat-faq-q">Does SmartDevBox work offline like CyberChef?</h3>
               <p className="feat-faq-a">
-                Yes. SmartDevBox is a Progressive Web App. All 97+ tools run client-side
+                Yes. SmartDevBox is a Progressive Web App. All {TOOL_COUNT} tools run client-side
                 with no server dependency. Once loaded, every tool works without an
                 internet connection. CyberChef can also be downloaded as a standalone
                 HTML file for offline use.
@@ -402,7 +405,7 @@ export default function VsCyberChefPage() {
               </span>
               <span className="feat-card-desc">
                 Comparing Base64 decoding tools. SmartDevBox handles Base64 alongside
-                91 other tools; base64decode.org is single-purpose.
+                {TOOL_COUNT - 1} other tools; base64decode.org is single-purpose.
               </span>
             </div>
             <div className="feat-card">
@@ -451,7 +454,7 @@ export default function VsCyberChefPage() {
         <p className="feat-toc-title" style={{ marginTop: '1.5rem' }}>Quick links</p>
         <ul className="feat-toc-list">
           <li className="feat-toc-item"><Link href="/">Open SmartDevBox</Link></li>
-          <li className="feat-toc-item"><Link href="/features/tools">All 97+ Tools</Link></li>
+          <li className="feat-toc-item"><Link href="/features/tools">All {TOOL_COUNT} Tools</Link></li>
         </ul>
       </aside>
     </>

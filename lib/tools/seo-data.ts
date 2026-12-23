@@ -15,6 +15,18 @@ export interface ToolSeoData {
   id: string;
   /** URL slug — used as /tools/[slug] */
   slug: string;
+  /**
+   * Date (YYYY-MM-DD) the page was first published. Leave it out when unknown;
+   * it feeds "Recently added" lists, never a guessed value.
+   */
+  createdAt?: string;
+  /**
+   * Date (YYYY-MM-DD) of the last significant change to this page's content
+   * (text, examples, FAQs). Emitted as the sitemap <lastmod>; when unknown the
+   * sitemap omits lastmod rather than inventing one. Bump it when you edit the
+   * content; do not bump it for template-wide or formatting-only changes.
+   */
+  updatedAt?: string;
   /** H1 heading for the page */
   heading: string;
   /** Target SEO keyword (primary) */
@@ -41,6 +53,28 @@ export interface ToolSeoData {
   preset?: { dialect?: Dialect; target?: EmitTarget; stringLanguage?: StringLanguage };
   /** Sample input shown in the panel and in an Example section with its computed output. */
   exampleInput?: string;
+  /**
+   * One-click examples offered above the page's tool panel. Each one is run
+   * through the real tool in __tests__/seo-content.test.ts, so it must succeed.
+   * The first example's output is also rendered statically in the Example section.
+   */
+  examples?: ToolExample[];
+  /** Accepted inputs, shown in a "Supported input and limitations" section. */
+  supportedFormats?: string[];
+  /** Known limits of the tool, shown next to supportedFormats. */
+  limitations?: string[];
+  /** Symptom → fix pairs for the most common failures. */
+  troubleshooting?: { problem: string; fix: string }[];
+}
+
+export interface ToolExample {
+  /** Button label, e.g. "Base64 output". */
+  label: string;
+  input: string;
+  /** Tool options (e.g. the regex tester's pattern and flags). */
+  options?: Record<string, string>;
+  /** Run this tool instead of the page's own (e.g. the decoder pair of an encoder page). */
+  toolId?: string;
 }
 
 export const TOOL_SEO_DATA: ToolSeoData[] = [
@@ -602,10 +636,24 @@ export const TOOL_SEO_DATA: ToolSeoData[] = [
   {
     id: 'lz-string-compress',
     slug: 'lz-string-compress',
+    createdAt: '2026-07-10',
+    updatedAt: '2026-12-23',
     heading: 'LZ-String Compress — Compress Text for URLs Online',
     primaryKeyword: 'lz-string compress online',
     metaDescription:
-      'Compress text with LZ-String into a URL-safe string in your browser. Free, no sign-up, 100% client-side.',
+      'Compress text or JSON with LZ-String (compressToEncodedURIComponent) into a short, URL-safe string for share links and localStorage. Runs in your browser.',
+    examples: [
+      { label: 'JSON app state', input: '{"theme":"dark","layout":"grid","filters":["open","assigned-to-me"]}' },
+      { label: 'Code snippet', input: "const greeting: string = 'hello';\nconsole.log(greeting);" },
+    ],
+    supportedFormats: [
+      'Any text, including JSON and multi-line code. Output uses compressToEncodedURIComponent, so it can go straight into a URL hash or query string.',
+    ],
+    limitations: [
+      'Only the URL-safe variant is produced. If your code calls decompressFromBase64 or decompressFromUTF16, compress with the matching function in code instead.',
+      'Very short strings can get longer: LZ-String needs repetition to save space, and a 10-character input usually is not worth compressing.',
+      'Compression is not encryption — anyone with the link can decompress it.',
+    ],
     intro:
       'LZ-String Compress shrinks text using the popular lz-string algorithm and outputs a URL-safe string ' +
       '(the EncodedURIComponent variant), so the result can be dropped straight into a query string or hash fragment. ' +
@@ -649,10 +697,43 @@ export const TOOL_SEO_DATA: ToolSeoData[] = [
   {
     id: 'lz-string-decompress',
     slug: 'lz-string-decompress',
+    createdAt: '2026-07-10',
+    updatedAt: '2026-12-23',
     heading: 'LZ-String Decompress — Decode Compressed Strings Online',
     primaryKeyword: 'lz-string decompress online',
     metaDescription:
-      'Decompress a URL-safe LZ-String value back to plain text instantly. Free, no sign-up, 100% client-side.',
+      'Decompress LZ-String online: paste a URL-safe, Base64 or UTF-16 value — or the whole share link — and get the original text or JSON back. Runs locally.',
+    examples: [
+      { label: 'URL-safe value', input: 'N4IgLgFgpgtlIC4QBMCGAnA1iANCANqgJ4D2ArmIiAOboCWyuIAZnfmFOgM6IDaIJAA5QAdk1RcudaiKjIAtGBLy4IALoBfIA' },
+      { label: 'Base64 variant', input: 'N4IgLgFgpgtlIC4QBMCGAnA1iANCAZgPYB2YAygJYBe8CAjACx4AOqxUANgM6IDaIUZBTCF0uEM3RQAbhSgB3EAF0AvkA===' },
+      { label: 'Whole share link', input: 'https://www.typescriptlang.org/play?#code/MYewdgzgLgBA5gJwKZKgSzHAXDaCNwwC8MA5ABZIA2VIpA3AFCiQhVIB0tcAFIiukwBKekA' },
+    ],
+    supportedFormats: [
+      'compressToEncodedURIComponent output (URL-safe alphabet A–Z a–z 0–9 + - $) — the format most share links use.',
+      'compressToBase64 output, with or without = padding.',
+      'compressToUTF16 output (looks like CJK characters) and raw compress() output.',
+      'A complete URL: values in the #hash or in query parameters such as ?state=… are found and tried automatically.',
+      'Damaged copies: "+" that became spaces, and %2B-style percent-encoding, are repaired before decompressing.',
+    ],
+    limitations: [
+      'Truncated values cannot be recovered — LZ-String has no checksum, so a cut-off link decompresses to nothing or to a few stray characters.',
+      'Output must be text. Binary results are rejected rather than shown as garbage.',
+      'Apps that add their own prefix or encryption around the LZ-String value need that layer removed first.',
+    ],
+    troubleshooting: [
+      {
+        problem: '“Not a valid LZ-String value”',
+        fix: 'Make sure you copied the whole value: chat apps, terminals and log viewers often cut long links. Remove any surrounding text such as "state:" or an ellipsis. If the value starts with H4sI it is gzip, and eJ means zlib — use the Gzip Decompress tool instead.',
+      },
+      {
+        problem: 'decompressFromEncodedURIComponent returns null in my code',
+        fix: 'The value was probably produced by a different variant (compressToBase64 values often end in =) or was altered in transit. Paste it here: the tool tries every variant and tells you whether the data itself is intact.',
+      },
+      {
+        problem: 'The result is a single character or looks random',
+        fix: 'Almost any string decompresses to something, so short junk means the input is not LZ-String at all. Check the source code that creates the link to see which encoding it uses.',
+      },
+    ],
     intro:
       'LZ-String Decompress turns an lz-string compressed value back into its original text. It automatically ' +
       'recognises every lz-string output variant — URL-safe (EncodedURIComponent), Base64, UTF-16, and raw — so you ' +
@@ -669,8 +750,16 @@ export const TOOL_SEO_DATA: ToolSeoData[] = [
         q: 'Which lz-string variants are supported?',
         a: 'All of them. The tool tries compressToEncodedURIComponent (URL-safe), compressToBase64, compressToUTF16, and plain compress, and returns whichever produces valid text — so you do not need to know how the value was compressed.',
       },
+      {
+        q: 'Can I paste the whole URL instead of just the value?',
+        a: 'Yes. Paste a share link such as a TypeScript Playground #code/… URL or a page with ?state=… and the tool extracts the compressed value from the hash or query string itself.',
+      },
+      {
+        q: 'Why does decompressing in my app return null or an empty string?',
+        a: 'Each LZ-String function only reads its own variant, and the library returns null instead of throwing when the input does not match. A Base64-variant value passed to decompressFromEncodedURIComponent, or a value whose + signs were turned into spaces, is the usual cause.',
+      },
     ],
-    relatedToolIds: ['lz-string-compress', 'base64-decode', 'url-decode'],
+    relatedToolIds: ['lz-string-compress', 'gzip-decompress', 'base64-decode', 'url-decode'],
     keywords: ['lz-string decompress', 'lz-string decode online', 'decompress lz-string', 'lzstring decode', 'decompressfromencodeduricomponent'],
     bodySections: [
       {
@@ -2142,10 +2231,55 @@ export const TOOL_SEO_DATA: ToolSeoData[] = [
   {
     id: 'regex-tester',
     slug: 'regex-tester',
+    updatedAt: '2026-12-23',
     heading: 'Regex Tester — Test Regular Expressions Online',
     primaryKeyword: 'regex tester online',
     metaDescription:
-      'Test regular expressions against any input text. See matches and positions. Free, no sign-up, 100% client-side.',
+      'Test a JavaScript regular expression against your text: every match with its index, numbered and named capture groups, all flags. Free, runs in your browser.',
+    examples: [
+      {
+        label: 'Emails in text',
+        input: 'Contact ada@example.com or ops+alerts@corp.example.org for access.',
+        options: { pattern: '[\\w.+-]+@[\\w-]+\\.[\\w.]+', flags: 'g' },
+      },
+      {
+        label: 'Named groups (dates)',
+        input: 'Deployed 2026-12-18, rolled back 2026-12-21.',
+        options: { pattern: '(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})', flags: 'g' },
+      },
+      {
+        label: 'Errors in a log (m flag)',
+        input: 'INFO  boot complete\nERROR db timeout after 5000ms\nWARN  retrying (1/3)\nERROR db timeout after 5000ms',
+        options: { pattern: '^(ERROR|WARN)\\b.*$', flags: 'gm' },
+      },
+    ],
+    supportedFormats: [
+      'JavaScript (ECMAScript) regular expressions, entered without the surrounding slashes: \\d+ rather than /\\d+/.',
+      'Flags g, i, m, s, u, v and y. Matching is always global so every match is listed; leave out g to see only the first.',
+      'Lookahead, lookbehind, named groups (?<name>…), backreferences and Unicode property escapes (\\p{L} with the u flag).',
+    ],
+    limitations: [
+      'This is the JavaScript engine. PCRE-only syntax — possessive quantifiers (a++), atomic groups (?>…), recursion, \\A and \\Z — is a syntax error here.',
+      'Listing stops after 10,000 matches to keep the page responsive.',
+    ],
+    troubleshooting: [
+      {
+        problem: '“Invalid regular expression” or “Unterminated group”',
+        fix: 'Count your parentheses and brackets, and escape literal ( ) [ ] { } . * + ? with a backslash. If you copied the pattern from a string literal in code, remove the doubled backslashes: "\\\\d" in Java or C# source is \\d here.',
+      },
+      {
+        problem: 'The pattern matches in another language but not here',
+        fix: 'Engines differ. Python’s (?P<name>…) is (?<name>…) in JavaScript, and inline flags such as (?i) are not supported — use the flags box instead.',
+      },
+      {
+        problem: '^ and $ only match once in multi-line text',
+        fix: 'Add the m flag so they match at every line start and end. Add s if . should also match newlines.',
+      },
+      {
+        problem: 'Many empty matches',
+        fix: 'Patterns that can match nothing, such as a* or \\b, report a zero-length match at each position. Use + instead of * when at least one character is required.',
+      },
+    ],
     intro:
       'Regex Tester evaluates a regular expression pattern against input text and lists all matches with their start positions. ' +
       'Supports all JavaScript regex flags (g, i, m, s, u, y) and named capture groups.',
@@ -2193,6 +2327,7 @@ export const TOOL_SEO_DATA: ToolSeoData[] = [
   {
     id: 'regex-generator',
     slug: 'regex-generator',
+    updatedAt: '2026-12-23',
     heading: 'Regex Generator — Generate Regular Expressions from Sample Text',
     primaryKeyword: 'regex generator online',
     metaDescription:
@@ -2220,6 +2355,21 @@ export const TOOL_SEO_DATA: ToolSeoData[] = [
         q: 'Does the regex generation run on the server?',
         a: 'No. Pattern generation runs in your browser using local JavaScript. The sample text is not uploaded.',
       },
+    ],
+    examples: [
+      { label: 'Order ID', input: 'ORD-2026-000184' },
+      { label: 'ISO timestamp', input: '2026-12-18T09:30:00Z' },
+      { label: 'Email address', input: 'ada.lovelace@example.com' },
+      { label: 'Access-log line', input: 'GET /api/v2/users/1042 200 18ms' },
+    ],
+    supportedFormats: [
+      'Whole values that have a known shape — email, URL, UUID, IPv4 address, ISO date or timestamp — get a reusable pattern for that type.',
+      'Any other text is split into runs of digits, letters, whitespace and punctuation, each turned into a class with an exact count.',
+      'The interactive builder in the main app lets you select parts of a sample and mark them as literal, variable or captured.',
+    ],
+    limitations: [
+      'One sample shows one shape: lengths are taken literally (\\d{4}), so 999 would not match a pattern made from 1042. Widen quantifiers by hand when values vary.',
+      'Output is PCRE2 syntax. It is valid JavaScript for these simple constructs, but check named groups and inline flags when you move it to another engine.',
     ],
     relatedToolIds: ['regex-tester', 'string-inspector'],
     keywords: [

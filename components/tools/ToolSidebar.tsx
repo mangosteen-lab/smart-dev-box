@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useDevboxStore } from '@/store/devbox';
-import { getAllTools, getToolsByCategory, executeTool } from '@/lib/tools';
+import { getAllTools, getToolsByCategory } from '@/lib/tools';
 import { TOOL_SEO_MAP } from '@/lib/tools/seo-data';
 import type { Category } from '@/lib/tools/types';
+import { runToolTracked } from '@/lib/tools/run-tracked';
 
 const CATEGORY_ORDER: Category[] = [
   'Encoding / Decoding',
@@ -61,7 +62,7 @@ export function ToolSidebar() {
     setMobileSidebarOpen(false);
     if (input.trim()) {
       const tool = allTools.find((t) => t.id === toolId);
-      const result = await executeTool(toolId, input);
+      const result = await runToolTracked(toolId, input, 'sidebar');
       addOutput({ toolId, toolName: tool?.name ?? toolId, result, timestamp: Date.now() });
     }
   };

@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { TOOL_COUNT } from '@/lib/seo/stats';
+import { FooterNav } from '@/components/seo/FooterNav';
+import { RelatedLinkTracker } from '@/components/seo/RelatedLinkTracker';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://smartdevbox.com'),
@@ -38,32 +41,34 @@ export default function ToolsLayout({ children }: { children: React.ReactNode })
       {/* ── Header CTA ───────────────────────────────────────────────────── */}
       <div className="feat-hero">
         <Link href="/" className="feat-hero-cta">
-          Paste anything here — we’ll help you rest.
+          Paste anything — we’ll figure out the rest.
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <line x1="5" y1="12" x2="19" y2="12" />
             <polyline points="12 5 19 12 12 19" />
           </svg>
         </Link>
-        <span className="feat-hero-sub">97+ tools · 100% client-side · no account required</span>
+        <span className="feat-hero-sub">{TOOL_COUNT} tools · 100% client-side · no account required</span>
       </div>
 
       {/* ── Two-column body (article + TOC slot) ─────────────────────────── */}
       <div className="feat-body feat-body-tools">
         {children}
       </div>
+      <RelatedLinkTracker />
 
       {/* ── Footer CTA ───────────────────────────────────────────────────── */}
       <footer className="feat-footer">
         <Link href="/" className="feat-footer-cta">
-          Paste anything here — we’ll help you rest.
+          Paste anything — we’ll figure out the rest.
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <line x1="5" y1="12" x2="19" y2="12" />
             <polyline points="12 5 19 12 12 19" />
           </svg>
         </Link>
-        <p className="feat-footer-sub">97+ tools · 100% client-side · no account required</p>
+        <p className="feat-footer-sub">{TOOL_COUNT} tools · 100% client-side · no account required</p>
+        <FooterNav />
       </footer>
     </div>
   );

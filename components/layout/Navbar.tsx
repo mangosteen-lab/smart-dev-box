@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useDevboxStore } from '@/store/devbox';
 
 const FEATURE_LINKS = [
-  { href: '/features/tools',          label: 'All Tools',           desc: '97+ built-in tools' },
+  { href: '/features/tools',          label: 'All Tools',           desc: 'Every built-in tool' },
   { href: '/tools',                   label: 'Tool Guides',         desc: 'Articles for every tool' },
   { href: '/recipes',                 label: 'Recipes',             desc: 'Workflow guides' },
   { href: '/features/auto-detection', label: 'Auto Detection',      desc: 'Paste → instant result' },
@@ -15,7 +15,8 @@ const FEATURE_LINKS = [
   { href: '/features/privacy',        label: 'Privacy & Security',  desc: '100% client-side' },
 ];
 
-export function Navbar() {
+/** `toolCount` comes from the server (lib/seo/stats) so the client bundle never loads the registry for it. */
+export function Navbar({ toolCount }: { toolCount?: number }) {
   const { isDark, toggleTheme, toggleMobileSidebar, toggleSidebar, sidebarOpen, toggleCommandPalette } = useDevboxStore();
   const [featuresOpen, setFeaturesOpen] = useState(false);
   const featuresRef = useRef<HTMLDivElement>(null);
@@ -157,7 +158,9 @@ export function Navbar() {
               onClick={() => setFeaturesOpen(false)}
             >
               <span className="nav-features-item-label">{label}</span>
-              <span className="nav-features-item-desc">{desc}</span>
+              <span className="nav-features-item-desc">
+                {href === '/features/tools' && toolCount ? `${toolCount} built-in tools` : desc}
+              </span>
             </Link>
           ))}
         </div>

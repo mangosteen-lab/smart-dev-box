@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { OG_IMAGES } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'What Is SQL? Queries, DDL/DML/DCL, and Online Formatter',
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://smartdevbox.com/glossary/what-is-sql' },
   openGraph: {
+    images: OG_IMAGES,
     type: 'article', siteName: 'SmartDevBox',
     title: 'What Is SQL? Queries, DDL/DML/DCL, and Online Formatter',
     description: 'SQL is the standard language for relational databases. Learn DDL, DML, DCL commands and format SQL online for free.',
@@ -48,8 +50,7 @@ const breadcrumbJsonLd = {
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'SmartDevBox', item: 'https://smartdevbox.com' },
-    { '@type': 'ListItem', position: 2, name: 'Glossary', item: 'https://smartdevbox.com/glossary/what-is-sql' },
-    { '@type': 'ListItem', position: 3, name: 'What Is SQL?', item: 'https://smartdevbox.com/glossary/what-is-sql' },
+    { '@type': 'ListItem', position: 2, name: 'What Is SQL?', item: 'https://smartdevbox.com/glossary/what-is-sql' },
   ],
 };
 

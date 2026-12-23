@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { TOOL_COUNT } from '@/lib/seo/stats';
+import { FooterNav } from '@/components/seo/FooterNav';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://smartdevbox.com'),
@@ -18,7 +20,7 @@ const softwareAppJsonLd = {
     priceCurrency: 'USD',
   },
   description:
-    'SmartDevBox is a free browser-based developer toolbox with 97+ built-in tools. It automatically detects input formats and applies the correct tool instantly. No sign-up. 100% client-side.',
+    `SmartDevBox is a free browser-based developer toolbox with ${TOOL_COUNT} built-in tools. It automatically detects input formats and applies the correct tool instantly. No sign-up. 100% client-side.`,
 };
 
 export default function AlternativesLayout({ children }: { children: React.ReactNode }) {
@@ -58,7 +60,7 @@ export default function AlternativesLayout({ children }: { children: React.React
             <polyline points="12 5 19 12 12 19"/>
           </svg>
         </Link>
-        <span className="feat-hero-sub">97+ tools · 100% client-side · no account required</span>
+        <span className="feat-hero-sub">{TOOL_COUNT} tools · 100% client-side · no account required</span>
       </div>
 
       {/* ── Two-column body (article + TOC slot) ───────────────────────────── */}
@@ -76,7 +78,8 @@ export default function AlternativesLayout({ children }: { children: React.React
             <polyline points="12 5 19 12 12 19"/>
           </svg>
         </Link>
-        <p className="feat-footer-sub">97+ tools · 100% client-side · no account required</p>
+        <p className="feat-footer-sub">{TOOL_COUNT} tools · 100% client-side · no account required</p>
+        <FooterNav />
       </footer>
     </div>
   );

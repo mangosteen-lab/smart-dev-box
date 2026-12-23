@@ -1,6 +1,7 @@
-const BASE_URL = 'https://smartdevbox.com';
+import { SITE_NAME, SITE_URL as BASE_URL } from './seo/site';
 
-const HOME_FAQS = [
+/** Shown on the home page and mirrored in its FAQPage JSON-LD, so the two always match. */
+export const HOME_FAQS = [
   {
     q: 'How do I decode a Base64 string online?',
     a: 'Paste your Base64 string into SmartDevBox at smartdevbox.com. It automatically detects Base64 encoding and decodes it instantly with no configuration needed.',
@@ -31,7 +32,11 @@ const HOME_FAQS = [
   },
   {
     q: 'Does SmartDevBox send my data to a server?',
-    a: 'Standard tools run in the browser using client-side JavaScript. Input is sent externally only when the optional AI routing feature is enabled.',
+    a: 'No. Standard tools run in the browser using client-side JavaScript, and what you paste is never uploaded or logged. Anonymous usage statistics record only which tool ran and whether it succeeded. Input is sent externally only if you use the optional AI routing feature.',
+  },
+  {
+    q: 'How do I decompress an LZ-String value?',
+    a: 'Paste it into SmartDevBox. LZ-String output from compressToBase64, compressToEncodedURIComponent, compressToUTF16 and the raw format is detected and decompressed automatically.',
   },
   {
     q: 'Does SmartDevBox work offline?',
@@ -39,61 +44,45 @@ const HOME_FAQS = [
   },
 ] as const;
 
-export const HOME_PAGE_JSON_LD = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'SmartDevBox',
-    url: BASE_URL,
-    description:
-      'Free browser-based developer toolbox for formatting, converting, generating, inspecting, encoding, and decoding developer data.',
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Any',
-    browserRequirements: 'Requires JavaScript and a modern browser.',
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-      availability: 'https://schema.org/InStock',
-    },
-    featureList: [
-      'Automatic input format detection',
-      'Base64 encode and decode',
-      'JSON formatting and validation',
-      'JWT decoding',
-      'XML and SQL formatting',
-      'Data format conversion',
-      'Hash, UUID, password, and QR code generation',
-      'Regex, JSONPath, cron, URL, and certificate inspection',
-    ],
-    creator: {
-      '@type': 'Organization',
-      name: 'SmartDevBox',
+export function homePageJsonLd(toolCount: number) {
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: SITE_NAME,
       url: BASE_URL,
     },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: HOME_FAQS.map((faq) => ({
-      '@type': 'Question',
-      name: faq.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.a,
-      },
-    })),
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'SmartDevBox',
-        item: BASE_URL,
-      },
-    ],
-  },
-];
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: SITE_NAME,
+      url: BASE_URL,
+      description: `Free browser-based developer toolbox with ${toolCount} tools for formatting, converting, generating, inspecting, encoding and decoding developer data. Input formats are detected automatically.`,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires JavaScript and a modern browser.',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      featureList: [
+        'Automatic input format detection',
+        'Base64, URL, HTML and hex encode and decode',
+        'LZ-String, gzip, zlib and Brotli decompression',
+        'JSON formatting, validation and repair',
+        'JWT, SAML and session cookie decoding',
+        'Data format conversion',
+        'Hash, UUID, password and QR code generation',
+        'Regex, JSONPath, cron, URL and certificate inspection',
+      ],
+      publisher: { '@type': 'Organization', name: SITE_NAME, url: BASE_URL },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: HOME_FAQS.map((faq) => ({
+        '@type': 'Question',
+        name: faq.q,
+        acceptedAnswer: { '@type': 'Answer', text: faq.a },
+      })),
+    },
+  ];
+}
