@@ -31,7 +31,8 @@ async function runExample(page: ToolSeoData, ex: ToolExample): Promise<{ ok: boo
 }
 
 // Codecs that need browser-only APIs (CompressionStream for brotli etc.) may not run in Node.
-const NODE_UNAVAILABLE = /not supported in this (browser|environment)|is not defined|CompressionStream/i;
+// lib/codecs/compress.ts reports a missing stream format as "This browser cannot decompress X yet" (e.g. Brotli on Node 20).
+const NODE_UNAVAILABLE = /cannot (de)?compress .+ yet|not supported in this (browser|environment)|is not defined|CompressionStream/i;
 
 const cases = TOOL_SEO_DATA.flatMap((page) => examplesOf(page).map((ex) => [page.slug, ex.label, page, ex] as const));
 
